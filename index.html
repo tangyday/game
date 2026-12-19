@@ -593,6 +593,12 @@
       padding-bottom:2px;
     }
 
+    .theme-group.static-theme-group .games-grid{
+      display:grid;
+      overflow:visible;
+      padding-bottom:0;
+    }
+
     .theme-group .games-grid::-webkit-scrollbar{
       display:none;
     }
@@ -916,7 +922,7 @@
     .collection-feed{
       display:grid;
       grid-template-columns:minmax(0,1fr);
-      gap:26px;
+      gap:34px;
       max-width:660px;
       margin:0 auto;
     }
@@ -943,7 +949,7 @@
         padding:5px 2px;
       }
       .collection-tab-icon{font-size:17px;}
-      .collection-feed{gap:22px;}
+      .collection-feed{gap:30px;}
     }
     /* Desktop overview uses the original text-led main-page layout. */
     .desktop-overview-copy{display:none;}
@@ -1015,7 +1021,9 @@
       </div>
       <span class="section-count">01 GAMES</span>
     </div>
-    <div class="games-grid"><a class="game-card" data-collection="joint" data-release-order="21" href="https://nyamplay.pages.dev/nana-cafe-3d/" target="_blank" rel="noopener noreferrer">
+    <div class="theme-group static-theme-group">
+      <div class="theme-group-title">3D GAME</div>
+      <div class="games-grid"><a class="game-card" data-collection="joint" data-release-order="21" href="https://nyamplay.pages.dev/nana-cafe-3d/" target="_blank" rel="noopener noreferrer">
   <div class="thumb-wrap">
     <img src="nana-cafe-3d/og-nana-cafe.jpg" alt="고양이카페 첫 출근 (3D) 게임 썸네일" />
   </div>
@@ -1028,6 +1036,7 @@
     <span class="play-btn" aria-hidden="true"></span>
   </div>
 </a></div>
+    </div>
   </div>
 </section>
 <section class="creator-section">
