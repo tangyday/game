@@ -822,24 +822,77 @@
       }
     }
 
-    /* NEW: 다른 컬렉션과 동일한 폭/여백/게임 카드 크기 */
-    .new-feature .section-title{
-      font-size:26px;
-      font-weight:850;
-      letter-spacing:-.04em;
+    /* Collection navigation and chronological list */
+    [hidden]{display:none !important;}
+    .collection-nav{
+      position:sticky;
+      top:72px;
+      z-index:25;
+      background:rgba(9,11,16,.92);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+      border-bottom:1px solid var(--line);
     }
-    .new-feature .new-pill{
-      padding:5px 9px;
-      border-radius:999px;
-      background:rgba(174,157,255,.12);
-      color:#d6cbff;
-      font-size:10px;
-      font-weight:800;
-      letter-spacing:.09em;
-      white-space:nowrap;
+    .collection-tabs{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:8px;
+      padding:10px 0;
     }
+    .collection-tabs button,.overview-button{
+      font:inherit;
+      cursor:pointer;
+      border:1px solid var(--line);
+      color:var(--muted);
+      background:rgba(255,255,255,.035);
+      border-radius:12px;
+      min-height:44px;
+      font-size:14px;
+      font-weight:750;
+      transition:background .2s,color .2s,border-color .2s;
+    }
+    .collection-tabs button:hover,.overview-button:hover{
+      color:var(--text);
+      background:rgba(142,161,255,.10);
+    }
+    .collection-tabs button[aria-pressed="true"]{
+      color:#e0e7ff;
+      background:rgba(127,149,255,.17);
+      border-color:rgba(185,200,255,.45);
+    }
+    .collection-tabs button:focus-visible,.overview-button:focus-visible{
+      outline:2px solid var(--accent);
+      outline-offset:2px;
+    }
+    .collection-list-head{
+      max-width:660px;
+      margin-left:auto;
+      margin-right:auto;
+      align-items:center;
+    }
+    .overview-button{padding:0 13px;white-space:nowrap;}
+    .collection-feed{
+      display:grid;
+      grid-template-columns:minmax(0,1fr);
+      gap:26px;
+      max-width:660px;
+      margin:0 auto;
+    }
+    /* Mobile tabs remain available while scrolling the list. */
     @media(max-width:820px){
-      .new-feature .section-title{font-size:22px;}
+      body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px));}
+      .collection-nav{
+        position:fixed;
+        inset:auto 0 0;
+        border-bottom:0;
+        border-top:1px solid var(--line);
+        padding-bottom:env(safe-area-inset-bottom,0px);
+        z-index:60;
+        box-shadow:0 -8px 30px rgba(0,0,0,.25);
+      }
+      .collection-tabs{gap:6px;padding:10px 0;}
+      .collection-tabs button{min-height:46px;font-size:14px;}
+      .collection-feed{gap:22px;}
     }
   </style>
 </head>
@@ -881,183 +934,54 @@
       </div>
     </section>
 
-    <section class="creator-section new-feature">
-      <div class="site-shell">
-        <div class="section-head">
-          <div class="section-title-wrap">
-            <h2 class="section-title">NEW</h2>
-            <span class="new-pill">JUST IN</span>
-          </div>
-          <span class="section-count">04 GAMES</span>
+    <div id="game-library">
+      <nav class="collection-nav" aria-label="게임 컬렉션">
+        <div class="site-shell collection-tabs">
+          <button type="button" data-filter="all" aria-pressed="false" aria-controls="collection-list">전체</button>
+          <button type="button" data-filter="joint" aria-pressed="false" aria-controls="collection-list">멍냥</button>
+          <button type="button" data-filter="dog" aria-pressed="false" aria-controls="collection-list">멍이</button>
+          <button type="button" data-filter="cat" aria-pressed="false" aria-controls="collection-list">냥이</button>
         </div>
-
-        <div class="theme-group" data-theme-group>
-          <div class="theme-group-title">RECENTLY ADDED</div>
-          <div class="theme-slider">
-            <div class="games-grid">
-              <a class="game-card" href="https://nyamplay.pages.dev/coco-nana-day/" target="_blank" rel="noopener noreferrer">
-                          <div class="thumb-wrap">
-                            <img src="coco-nana-day/images/og-coco-nana-day.png" alt="코코나나의 하루 게임 썸네일" />
-                          </div>
-              
-                          <div class="card-body">
-                            <div class="card-copy">
-                              <div class="card-kicker">Created by JH</div>
-                              <h3 class="game-title">코코나나의 하루</h3>
-                              <p class="game-description">코코와 나나의 아침부터 저녁까지, 각자의 하루를 함께 따라가는 힐링 방탈출.</p>
-                            </div>
-                            <span class="play-btn" aria-hidden="true"></span>
-                          </div>
-                        </a>
-
-              <a class="game-card" href="https://nyamplay.pages.dev/chiikawa-dream/" target="_blank" rel="noopener noreferrer">
-                          <div class="thumb-wrap">
-                            <img src="chiikawa-dream/images/og-chiikawa-dream.png" alt="코코나나의 꿈 속 하루 게임 썸네일" />
-                          </div>
-              
-                          <div class="card-body">
-                            <div class="card-copy">
-                              <div class="card-kicker">Created by JH</div>
-                              <h3 class="game-title">코코나나의 꿈 속 하루</h3>
-                              <p class="game-description">코코와 나나가 신비로운 꿈속 세계를 탐험하는 판타지 어드벤처.</p>
-                            </div>
-                            <span class="play-btn" aria-hidden="true"></span>
-                          </div>
-                        </a>
-
-              <a class="game-card" href="https://nyamplay.pages.dev/fukue-mission2/" target="_blank" rel="noopener noreferrer">
-                          <div class="thumb-wrap">
-                            <img src="fukue-mission2/images/og-fukue-mission-ja.png" alt="福江島訪問ミッションゲームサムネイル" />
-                          </div>
-              
-                          <div class="card-body">
-                            <div class="card-copy">
-                              <div class="card-kicker">Created by JH</div>
-                              <h3 class="game-title">福江島訪問ミッション</h3>
-                              <p class="game-description">ココとナナが福江島の名所を巡り、ミッションや謎に挑む観光脱出ゲーム。</p>
-                            </div>
-                            <span class="play-btn" aria-hidden="true"></span>
-                          </div>
-                        </a>
-
-              <a class="game-card" href="https://nyamplay.pages.dev/nyang-pang" target="_blank" rel="noopener noreferrer">
-                <div class="thumb-wrap">
-                  <img src="nyang-pang/images/nyang-pang.png" alt="냥팡팡 게임 썸네일" />
-                </div>
-                <div class="card-body">
-                  <div class="card-copy">
-                    <div class="card-kicker">Created by SH</div>
-                    <h3 class="game-title">냥팡팡</h3>
-                    <p class="game-description">같은 고양이 풍선 4개를 모아 팡팡! 10개 스테이지를 클리어하는 퍼즐 게임.</p>
-                  </div>
-                  <span class="play-btn" aria-hidden="true"></span>
-                </div>
-              </a>
-
-            </div>
-            <div class="theme-arrows">
-              <button class="theme-prev" type="button" aria-label="NEW 이전 페이지">&lt;</button>
-              <button class="theme-next" type="button" aria-label="NEW 다음 페이지">&gt;</button>
-            </div>
-          </div>
-          <div class="theme-nav">
-            <div class="theme-dots" aria-label="NEW 페이지"></div>
-          </div>
-        </div>
-
+      </nav>
+      <div id="collection-overview">
+        <section class="creator-section">
+  <div class="site-shell">
+    <div class="section-head">
+      <div class="section-title-wrap">
+        <span class="creator-badge">JH + SH</span>
+        <h2 class="section-title">멍냥 합작</h2>
       </div>
-    </section>
-
-    <section class="creator-section">
-      <div class="site-shell">
-        <div class="section-head">
-          <div class="section-title-wrap">
-            <span class="creator-badge">JH</span>
-            <h2 class="section-title">멍이 컬렉션</h2>
-          </div>
-          <span class="section-count">19 GAMES</span>
-        </div>
-
-        <div class="theme-group" data-theme-group>
-          <div class="theme-group-title">HOME ADVENTURE</div>
-          <div class="theme-slider">
-           <div class="games-grid">
-          <a class="game-card" href="https://nyamplay.pages.dev/coco-birthday/" target="_blank" rel="noopener noreferrer">
-            <div class="thumb-wrap">
-              <img src="coco-birthday/images/og.png" alt="코코의 몰래 생일파티 대작전 게임 썸네일" />
-            </div>
-
-            <div class="card-body">
-              <div class="card-copy">
-                <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">코코의 몰래 생일파티 대작전</h3>
-                <p class="game-description">집 안의 힌트를 찾고 퀴즈를 풀어 나나의 깜짝 생일파티를 완성하는 힐링 방탈출.</p>
-              </div>
-              <span class="play-btn" aria-hidden="true"></span>
-            </div>
-          </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/churu-mystery/" target="_blank" rel="noopener noreferrer">
-            <div class="thumb-wrap">
-              <img src="churu-mystery/images/og-churu.png" alt="사라진 츄르를 찾아서 게임 썸네일" />
-            </div>
-
-            <div class="card-body">
-              <div class="card-copy">
-                <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">사라진 츄르를 찾아서!</h3>
-                <p class="game-description">세 용의자를 조사해 사라진 츄르의 행방을 밝히는 코믹 추리 방탈출.</p>
-              </div>
-              <span class="play-btn" aria-hidden="true"></span>
-            </div>
-          </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/catcafe-firstday/" target="_blank" rel="noopener noreferrer">
-            <div class="thumb-wrap">
-              <img src="catcafe-firstday/images/og-cafe-first-day.png" alt="고양이 카페 첫 출근! 게임 썸네일" />
-            </div>
-
-            <div class="card-body">
-              <div class="card-copy">
-                <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">고양이 카페 첫 출근!</h3>
-                <p class="game-description">초보 바리스타 나나와 함께 고양이 카페의 네 가지 임무를 해결하는 직장 체험 방탈출.</p>
-              </div>
-              <span class="play-btn" aria-hidden="true"></span>
-            </div>
-          </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/cat-housekeeper/" target="_blank" rel="noopener noreferrer">
-            <div class="thumb-wrap">
-              <img src="cat-housekeeper/images/og-housekeeper.png" alt="집사 출근시키기 게임 썸네일" />
-            </div>
-
-            <div class="card-body">
-              <div class="card-copy">
-                <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">집사 출근시키기</h3>
-                <p class="game-description">알람부터 커피와 양말까지 챙겨 늦잠 잔 집사를 출근시키는 아침 작전.</p>
-              </div>
-              <span class="play-btn" aria-hidden="true"></span>
-            </div>
-          </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/rooftop-mission/" target="_blank" rel="noopener noreferrer">
-            <div class="thumb-wrap">
-              <img src="rooftop-mission/images/og-rooftop-tuna-party.png" alt="옥상 참치 대작전 게임 썸네일" />
-            </div>
-
-            <div class="card-body">
-              <div class="card-copy">
-                <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">옥상 참치 대작전</h3>
-                <p class="game-description">열쇠·참치캔·돗자리·초대장을 모아 옥상 참치 파티를 완성하는 방탈출.</p>
-              </div>
-              <span class="play-btn" aria-hidden="true"></span>
-            </div>
-          </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/coco-nana-day/" target="_blank" rel="noopener noreferrer">
+      <span class="section-count">01 GAMES</span>
+    </div>
+    <div class="games-grid"><a class="game-card" data-collection="joint" data-release-order="21" href="https://nyamplay.pages.dev/nana-cafe-3d/" target="_blank" rel="noopener noreferrer">
+  <div class="thumb-wrap">
+    <img src="nana-cafe-3d/og-nana-cafe.jpg" alt="고양이카페 첫 출근 (3D) 게임 썸네일" />
+  </div>
+  <div class="card-body">
+    <div class="card-copy">
+      <div class="card-kicker">Created by JH &amp; SH</div>
+      <h3 class="game-title">고양이카페 첫 출근 (3D)</h3>
+      <p class="game-description">나나와 함께 고양이 카페를 탐험하고 다양한 임무를 해결하는 3D 어드벤처.</p>
+    </div>
+    <span class="play-btn" aria-hidden="true"></span>
+  </div>
+</a></div>
+  </div>
+</section>
+<section class="creator-section">
+  <div class="site-shell">
+    <div class="section-head">
+      <div class="section-title-wrap">
+        <span class="creator-badge">JH</span>
+        <h2 class="section-title">멍이 컬렉션</h2>
+      </div>
+      <span class="section-count">19 GAMES</span>
+    </div>
+    <div class="theme-group" data-theme-group>
+  <div class="theme-group-title">HOME ADVENTURE</div>
+  <div class="theme-slider">
+    <div class="games-grid">
+      <a class="game-card" data-collection="dog" data-release-order="20" href="https://nyamplay.pages.dev/coco-nana-day/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="coco-nana-day/images/og-coco-nana-day.png" alt="코코나나의 하루 게임 썸네일" />
             </div>
@@ -1071,83 +995,89 @@
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-           </div>
-           <div class="theme-arrows">
-              <button class="theme-prev" type="button" aria-label="HOME ADVENTURE 이전 페이지">&lt;</button>
-              <button class="theme-next" type="button" aria-label="HOME ADVENTURE 다음 페이지">&gt;</button>
-            </div>
-         </div>
-          <div class="theme-nav">
-            <div class="theme-dots" aria-label="HOME ADVENTURE 페이지"></div>
-            
-          </div>
-        </div>
-
-        <div class="theme-group" data-theme-group>
-          <div class="theme-group-title">FANTASY ADVENTURE</div>
-          <div class="theme-slider">
-           <div class="games-grid">
-          <a class="game-card" href="https://nyamplay.pages.dev/magic-school/" target="_blank" rel="noopener noreferrer">
+<a class="game-card" data-collection="dog" data-release-order="4" href="https://nyamplay.pages.dev/rooftop-mission/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
-              <img src="magic-school/images/og-magic-school.png" alt="마법학교 대소동 게임 썸네일" />
+              <img src="rooftop-mission/images/og-rooftop-tuna-party.png" alt="옥상 참치 대작전 게임 썸네일" />
             </div>
 
             <div class="card-body">
               <div class="card-copy">
                 <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">마법학교 대소동</h3>
-                <p class="game-description">코코와 나나가 마법학교 곳곳의 단서를 찾고 수수께끼를 풀어 나가는 마법 방탈출.</p>
+                <h3 class="game-title">옥상 참치 대작전</h3>
+                <p class="game-description">열쇠·참치캔·돗자리·초대장을 모아 옥상 참치 파티를 완성하는 방탈출.</p>
               </div>
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/space-station/" target="_blank" rel="noopener noreferrer">
+<a class="game-card" data-collection="dog" data-release-order="3" href="https://nyamplay.pages.dev/cat-housekeeper/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
-              <img src="space-station/images/og-space-station.png" alt="우주정거장 대작전 게임 썸네일" />
+              <img src="cat-housekeeper/images/og-housekeeper.png" alt="집사 출근시키기 게임 썸네일" />
             </div>
 
             <div class="card-body">
               <div class="card-copy">
                 <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">우주정거장 대작전</h3>
-                <p class="game-description">코코와 나나가 우주정거장 곳곳의 장치를 복구하고 수수께끼를 해결하는 우주 방탈출.</p>
+                <h3 class="game-title">집사 출근시키기</h3>
+                <p class="game-description">알람부터 커피와 양말까지 챙겨 늦잠 잔 집사를 출근시키는 아침 작전.</p>
               </div>
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/forbidden-forest/" target="_blank" rel="noopener noreferrer">
+<a class="game-card" data-collection="dog" data-release-order="2" href="https://nyamplay.pages.dev/catcafe-firstday/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
-              <img src="forbidden-forest/images/og-forbidden-forest.png" alt="금지된 숲의 울음소리 게임 썸네일" />
+              <img src="catcafe-firstday/images/og-cafe-first-day.png" alt="고양이 카페 첫 출근! 게임 썸네일" />
             </div>
 
             <div class="card-body">
               <div class="card-copy">
                 <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">금지된 숲의 울음소리</h3>
-                <p class="game-description">코코와 나나가 금지된 숲속의 기묘한 울음소리를 따라 단서를 찾고 비밀을 풀어가는 판타지 방탈출.</p>
+                <h3 class="game-title">고양이 카페 첫 출근!</h3>
+                <p class="game-description">초보 바리스타 나나와 함께 고양이 카페의 네 가지 임무를 해결하는 직장 체험 방탈출.</p>
               </div>
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/planet-adventure/" target="_blank" rel="noopener noreferrer">
+<a class="game-card" data-collection="dog" data-release-order="1" href="https://nyamplay.pages.dev/churu-mystery/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
-              <img src="planet-adventure/images/og-planet-adventure.png" alt="별별 행성 탐험대 게임 썸네일" />
+              <img src="churu-mystery/images/og-churu.png" alt="사라진 츄르를 찾아서 게임 썸네일" />
             </div>
 
             <div class="card-body">
               <div class="card-copy">
                 <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">별별 행성 탐험대</h3>
-                <p class="game-description">코코와 나나가 신기한 행성들을 탐험하며 단서를 찾고 수수께끼를 풀어가는 우주 방탈출.</p>
+                <h3 class="game-title">사라진 츄르를 찾아서!</h3>
+                <p class="game-description">세 용의자를 조사해 사라진 츄르의 행방을 밝히는 코믹 추리 방탈출.</p>
               </div>
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
+<a class="game-card" data-collection="dog" data-release-order="0" href="https://nyamplay.pages.dev/coco-birthday/" target="_blank" rel="noopener noreferrer">
+            <div class="thumb-wrap">
+              <img src="coco-birthday/images/og.png" alt="코코의 몰래 생일파티 대작전 게임 썸네일" />
+            </div>
 
-          <a class="game-card" href="https://nyamplay.pages.dev/chiikawa-dream/" target="_blank" rel="noopener noreferrer">
+            <div class="card-body">
+              <div class="card-copy">
+                <div class="card-kicker">Created by JH</div>
+                <h3 class="game-title">코코의 몰래 생일파티 대작전</h3>
+                <p class="game-description">집 안의 힌트를 찾고 퀴즈를 풀어 나나의 깜짝 생일파티를 완성하는 힐링 방탈출.</p>
+              </div>
+              <span class="play-btn" aria-hidden="true"></span>
+            </div>
+          </a>
+    </div>
+    <div class="theme-arrows">
+      <button class="theme-prev" type="button" aria-label="HOME ADVENTURE 이전 페이지">&lt;</button>
+      <button class="theme-next" type="button" aria-label="HOME ADVENTURE 다음 페이지">&gt;</button>
+    </div>
+  </div>
+  <div class="theme-nav"><div class="theme-dots" aria-label="HOME ADVENTURE 페이지"></div></div>
+</div>
+<div class="theme-group" data-theme-group>
+  <div class="theme-group-title">FANTASY ADVENTURE</div>
+  <div class="theme-slider">
+    <div class="games-grid">
+      <a class="game-card" data-collection="dog" data-release-order="19" href="https://nyamplay.pages.dev/chiikawa-dream/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="chiikawa-dream/images/og-chiikawa-dream.png" alt="코코나나의 꿈 속 하루 게임 썸네일" />
             </div>
@@ -1161,113 +1091,75 @@
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-           </div>
-           <div class="theme-arrows">
-              <button class="theme-prev" type="button" aria-label="FANTASY ADVENTURE 이전 페이지">&lt;</button>
-              <button class="theme-next" type="button" aria-label="FANTASY ADVENTURE 다음 페이지">&gt;</button>
-            </div>
-         </div>
-          <div class="theme-nav">
-            <div class="theme-dots" aria-label="FANTASY ADVENTURE 페이지"></div>
-            
-          </div>
-        </div>
-
-        <div class="theme-group" data-theme-group>
-          <div class="theme-group-title">KOREA TRAVEL</div>
-          <div class="theme-slider">
-           <div class="games-grid">
-          <a class="game-card" href="https://nyamplay.pages.dev/seoul-mission/" target="_blank" rel="noopener noreferrer">
+<a class="game-card" data-collection="dog" data-release-order="8" href="https://nyamplay.pages.dev/planet-adventure/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
-              <img src="seoul-mission/images/og-seoul-mission.png" alt="코코나나 서울 미션 게임 썸네일" />
+              <img src="planet-adventure/images/og-planet-adventure.png" alt="별별 행성 탐험대 게임 썸네일" />
             </div>
 
             <div class="card-body">
               <div class="card-copy">
                 <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">코코나나 서울 미션</h3>
-                <p class="game-description">코코와 나나가 서울의 명소를 여행하며 곳곳의 미션과 수수께끼를 해결하는 관광 방탈출.</p>
+                <h3 class="game-title">별별 행성 탐험대</h3>
+                <p class="game-description">코코와 나나가 신기한 행성들을 탐험하며 단서를 찾고 수수께끼를 풀어가는 우주 방탈출.</p>
               </div>
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/busan-mission/" target="_blank" rel="noopener noreferrer">
+<a class="game-card" data-collection="dog" data-release-order="7" href="https://nyamplay.pages.dev/forbidden-forest/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
-              <img src="busan-mission/images/og-busan-mission.png" alt="코코나나 부산 미션 게임 썸네일" />
+              <img src="forbidden-forest/images/og-forbidden-forest.png" alt="금지된 숲의 울음소리 게임 썸네일" />
             </div>
 
             <div class="card-body">
               <div class="card-copy">
                 <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">코코나나 부산 미션</h3>
-                <p class="game-description">코코와 나나가 부산의 명소를 여행하며 곳곳의 미션과 수수께끼를 해결하는 관광 방탈출.</p>
+                <h3 class="game-title">금지된 숲의 울음소리</h3>
+                <p class="game-description">코코와 나나가 금지된 숲속의 기묘한 울음소리를 따라 단서를 찾고 비밀을 풀어가는 판타지 방탈출.</p>
               </div>
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/mukho-mission/" target="_blank" rel="noopener noreferrer">
+<a class="game-card" data-collection="dog" data-release-order="6" href="https://nyamplay.pages.dev/space-station/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
-              <img src="mukho-mission/images/og-mukho-mission.png" alt="코코나나 묵호 미션 게임 썸네일" />
+              <img src="space-station/images/og-space-station.png" alt="우주정거장 대작전 게임 썸네일" />
             </div>
 
             <div class="card-body">
               <div class="card-copy">
                 <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">코코나나 묵호 미션</h3>
-                <p class="game-description">코코와 나나가 묵호의 명소를 여행하며 곳곳의 미션과 수수께끼를 해결하는 관광 방탈출.</p>
+                <h3 class="game-title">우주정거장 대작전</h3>
+                <p class="game-description">코코와 나나가 우주정거장 곳곳의 장치를 복구하고 수수께끼를 해결하는 우주 방탈출.</p>
               </div>
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-           </div>
-           <div class="theme-arrows">
-              <button class="theme-prev" type="button" aria-label="KOREA TRAVEL 이전 페이지">&lt;</button>
-              <button class="theme-next" type="button" aria-label="KOREA TRAVEL 다음 페이지">&gt;</button>
-            </div>
-         </div>
-          <div class="theme-nav">
-            <div class="theme-dots" aria-label="KOREA TRAVEL 페이지"></div>
-            
-          </div>
-        </div>
-
-        <div class="theme-group" data-theme-group>
-          <div class="theme-group-title">WORLD TRAVEL</div>
-          <div class="theme-slider">
-           <div class="games-grid">
-          <a class="game-card" href="https://nyamplay.pages.dev/japan-mission/" target="_blank" rel="noopener noreferrer">
+<a class="game-card" data-collection="dog" data-release-order="5" href="https://nyamplay.pages.dev/magic-school/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
-              <img src="japan-mission/images/og-japan-mission.png" alt="코코나나 일본 미션 게임 썸네일" />
+              <img src="magic-school/images/og-magic-school.png" alt="마법학교 대소동 게임 썸네일" />
             </div>
 
             <div class="card-body">
               <div class="card-copy">
                 <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">코코나나 일본 미션</h3>
-                <p class="game-description">코코와 나나가 일본의 명소를 여행하며 곳곳의 미션과 수수께끼를 해결하는 관광 방탈출.</p>
+                <h3 class="game-title">마법학교 대소동</h3>
+                <p class="game-description">코코와 나나가 마법학교 곳곳의 단서를 찾고 수수께끼를 풀어 나가는 마법 방탈출.</p>
               </div>
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/fukue-mission/" target="_blank" rel="noopener noreferrer">
-            <div class="thumb-wrap">
-              <img src="fukue-mission/images/og-fukue-mission.png" alt="후쿠에섬 방문 미션 게임 썸네일" />
-            </div>
-
-            <div class="card-body">
-              <div class="card-copy">
-                <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">후쿠에섬 방문 미션</h3>
-                <p class="game-description">코코와 나나가 후쿠에섬을 여행하며 곳곳의 미션과 수수께끼를 해결하는 관광 방탈출.</p>
-              </div>
-              <span class="play-btn" aria-hidden="true"></span>
-            </div>
-          </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/fukue-mission2/" target="_blank" rel="noopener noreferrer">
+    </div>
+    <div class="theme-arrows">
+      <button class="theme-prev" type="button" aria-label="FANTASY ADVENTURE 이전 페이지">&lt;</button>
+      <button class="theme-next" type="button" aria-label="FANTASY ADVENTURE 다음 페이지">&gt;</button>
+    </div>
+  </div>
+  <div class="theme-nav"><div class="theme-dots" aria-label="FANTASY ADVENTURE 페이지"></div></div>
+</div>
+<div class="theme-group" data-theme-group>
+  <div class="theme-group-title">WORLD TRAVEL</div>
+  <div class="theme-slider">
+    <div class="games-grid">
+      <a class="game-card" data-collection="dog" data-release-order="18" href="https://nyamplay.pages.dev/fukue-mission2/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="fukue-mission2/images/og-fukue-mission-ja.png" alt="福江島訪問ミッションゲームサムネイル" />
             </div>
@@ -1281,23 +1173,7 @@
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/france-mission/" target="_blank" rel="noopener noreferrer">
-            <div class="thumb-wrap">
-              <img src="france-mission/images/og-france-mission.png" alt="코코나나 프랑스 미션 게임 썸네일" />
-            </div>
-
-            <div class="card-body">
-              <div class="card-copy">
-                <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">코코나나 프랑스 미션</h3>
-                <p class="game-description">코코와 나나가 프랑스의 명소를 여행하며 곳곳의 미션과 수수께끼를 해결하는 관광 방탈출.</p>
-              </div>
-              <span class="play-btn" aria-hidden="true"></span>
-            </div>
-          </a>
-
-          <a class="game-card" href="https://nyamplay.pages.dev/shanghai-mission/" target="_blank" rel="noopener noreferrer">
+<a class="game-card" data-collection="dog" data-release-order="15" href="https://nyamplay.pages.dev/shanghai-mission/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="shanghai-mission/images/og-shanghai-mission.png" alt="코코나나 상하이 미션 게임 썸네일" />
             </div>
@@ -1311,46 +1187,110 @@
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-           </div>
-           <div class="theme-arrows">
-              <button class="theme-prev" type="button" aria-label="WORLD TRAVEL 이전 페이지">&lt;</button>
-              <button class="theme-next" type="button" aria-label="WORLD TRAVEL 다음 페이지">&gt;</button>
-            </div>
-         </div>
-          <div class="theme-nav">
-            <div class="theme-dots" aria-label="WORLD TRAVEL 페이지"></div>
-            
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="creator-section">
-      <div class="site-shell">
-        <div class="section-head">
-          <div class="section-title-wrap">
-            <span class="creator-badge">SH</span>
-            <h2 class="section-title">냥이 컬렉션</h2>
-          </div>
-          <span class="section-count">02 GAMES</span>
-        </div>
-
-        <div class="games-grid">
-          <a class="game-card" href="https://nyamplay.pages.dev/remembered-you/" target="_blank" rel="noopener noreferrer">
+<a class="game-card" data-collection="dog" data-release-order="14" href="https://nyamplay.pages.dev/france-mission/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
-              <img src="remembered-you/sleep-memory.png" alt="언니의 기억 게임 썸네일" />
+              <img src="france-mission/images/og-france-mission.png" alt="코코나나 프랑스 미션 게임 썸네일" />
             </div>
 
             <div class="card-body">
               <div class="card-copy">
-                <div class="card-kicker">Created by SH</div>
-                <h3 class="game-title">언니의 기억</h3>
-                <p class="game-description">익숙한 집에서 작은 단서를 찾아 기억의 조각을 이어 가는 서사 미스터리.</p>
+                <div class="card-kicker">Created by JH</div>
+                <h3 class="game-title">코코나나 프랑스 미션</h3>
+                <p class="game-description">코코와 나나가 프랑스의 명소를 여행하며 곳곳의 미션과 수수께끼를 해결하는 관광 방탈출.</p>
               </div>
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
+<a class="game-card" data-collection="dog" data-release-order="13" href="https://nyamplay.pages.dev/fukue-mission/" target="_blank" rel="noopener noreferrer">
+            <div class="thumb-wrap">
+              <img src="fukue-mission/images/og-fukue-mission.png" alt="후쿠에섬 방문 미션 게임 썸네일" />
+            </div>
 
-          <a class="game-card" href="https://nyamplay.pages.dev/nyang-pang" target="_blank" rel="noopener noreferrer">
+            <div class="card-body">
+              <div class="card-copy">
+                <div class="card-kicker">Created by JH</div>
+                <h3 class="game-title">후쿠에섬 방문 미션</h3>
+                <p class="game-description">코코와 나나가 후쿠에섬을 여행하며 곳곳의 미션과 수수께끼를 해결하는 관광 방탈출.</p>
+              </div>
+              <span class="play-btn" aria-hidden="true"></span>
+            </div>
+          </a>
+<a class="game-card" data-collection="dog" data-release-order="12" href="https://nyamplay.pages.dev/japan-mission/" target="_blank" rel="noopener noreferrer">
+            <div class="thumb-wrap">
+              <img src="japan-mission/images/og-japan-mission.png" alt="코코나나 일본 미션 게임 썸네일" />
+            </div>
+
+            <div class="card-body">
+              <div class="card-copy">
+                <div class="card-kicker">Created by JH</div>
+                <h3 class="game-title">코코나나 일본 미션</h3>
+                <p class="game-description">코코와 나나가 일본의 명소를 여행하며 곳곳의 미션과 수수께끼를 해결하는 관광 방탈출.</p>
+              </div>
+              <span class="play-btn" aria-hidden="true"></span>
+            </div>
+          </a>
+<a class="game-card" data-collection="dog" data-release-order="11" href="https://nyamplay.pages.dev/mukho-mission/" target="_blank" rel="noopener noreferrer">
+            <div class="thumb-wrap">
+              <img src="mukho-mission/images/og-mukho-mission.png" alt="코코나나 묵호 미션 게임 썸네일" />
+            </div>
+
+            <div class="card-body">
+              <div class="card-copy">
+                <div class="card-kicker">Created by JH</div>
+                <h3 class="game-title">코코나나 묵호 미션</h3>
+                <p class="game-description">코코와 나나가 묵호의 명소를 여행하며 곳곳의 미션과 수수께끼를 해결하는 관광 방탈출.</p>
+              </div>
+              <span class="play-btn" aria-hidden="true"></span>
+            </div>
+          </a>
+<a class="game-card" data-collection="dog" data-release-order="10" href="https://nyamplay.pages.dev/busan-mission/" target="_blank" rel="noopener noreferrer">
+            <div class="thumb-wrap">
+              <img src="busan-mission/images/og-busan-mission.png" alt="코코나나 부산 미션 게임 썸네일" />
+            </div>
+
+            <div class="card-body">
+              <div class="card-copy">
+                <div class="card-kicker">Created by JH</div>
+                <h3 class="game-title">코코나나 부산 미션</h3>
+                <p class="game-description">코코와 나나가 부산의 명소를 여행하며 곳곳의 미션과 수수께끼를 해결하는 관광 방탈출.</p>
+              </div>
+              <span class="play-btn" aria-hidden="true"></span>
+            </div>
+          </a>
+<a class="game-card" data-collection="dog" data-release-order="9" href="https://nyamplay.pages.dev/seoul-mission/" target="_blank" rel="noopener noreferrer">
+            <div class="thumb-wrap">
+              <img src="seoul-mission/images/og-seoul-mission.png" alt="코코나나 서울 미션 게임 썸네일" />
+            </div>
+
+            <div class="card-body">
+              <div class="card-copy">
+                <div class="card-kicker">Created by JH</div>
+                <h3 class="game-title">코코나나 서울 미션</h3>
+                <p class="game-description">코코와 나나가 서울의 명소를 여행하며 곳곳의 미션과 수수께끼를 해결하는 관광 방탈출.</p>
+              </div>
+              <span class="play-btn" aria-hidden="true"></span>
+            </div>
+          </a>
+    </div>
+    <div class="theme-arrows">
+      <button class="theme-prev" type="button" aria-label="WORLD TRAVEL 이전 페이지">&lt;</button>
+      <button class="theme-next" type="button" aria-label="WORLD TRAVEL 다음 페이지">&gt;</button>
+    </div>
+  </div>
+  <div class="theme-nav"><div class="theme-dots" aria-label="WORLD TRAVEL 페이지"></div></div>
+</div>
+  </div>
+</section>
+<section class="creator-section">
+  <div class="site-shell">
+    <div class="section-head">
+      <div class="section-title-wrap">
+        <span class="creator-badge">SH</span>
+        <h2 class="section-title">냥이 컬렉션</h2>
+      </div>
+      <span class="section-count">02 GAMES</span>
+    </div>
+    <div class="games-grid"><a class="game-card" data-collection="cat" data-release-order="17" href="https://nyamplay.pages.dev/nyang-pang" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="nyang-pang/images/nyang-pang.png" alt="냥팡팡 게임 썸네일" />
             </div>
@@ -1364,9 +1304,36 @@
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-        </div>
+<a class="game-card" data-collection="cat" data-release-order="16" href="https://nyamplay.pages.dev/remembered-you/" target="_blank" rel="noopener noreferrer">
+            <div class="thumb-wrap">
+              <img src="remembered-you/sleep-memory.png" alt="언니의 기억 게임 썸네일" />
+            </div>
+
+            <div class="card-body">
+              <div class="card-copy">
+                <div class="card-kicker">Created by SH</div>
+                <h3 class="game-title">언니의 기억</h3>
+                <p class="game-description">익숙한 집에서 작은 단서를 찾아 기억의 조각을 이어 가는 서사 미스터리.</p>
+              </div>
+              <span class="play-btn" aria-hidden="true"></span>
+            </div>
+          </a></div>
+  </div>
+</section>
       </div>
-    </section>
+      <section class="creator-section" id="collection-list" hidden aria-labelledby="collection-list-title">
+        <div class="site-shell">
+          <div class="section-head collection-list-head">
+            <div>
+              <h2 class="section-title" id="collection-list-title"></h2>
+              <span class="section-count" id="collection-list-count"></span>
+            </div>
+            <button type="button" class="overview-button">카테고리 보기</button>
+          </div>
+          <div class="collection-feed" id="collection-feed"></div>
+        </div>
+      </section>
+    </div>
 
   </main>
 
@@ -1384,7 +1351,7 @@
   <button class="back-to-top" type="button" aria-label="맨 위로 이동">↑</button>
 
   <script>
-    const SLIDER_STATE_KEY = 'nyamplay-slider-state';
+    const SLIDER_STATE_KEY = 'nyamplay-slider-state-v2';
     const sliderState = (() => {
       try {
         return JSON.parse(sessionStorage.getItem(SLIDER_STATE_KEY) || '{}');
@@ -1393,9 +1360,10 @@
       }
     })();
 
+    const initialScrollY = sliderState.scrollY;
     const saveSliderState = () => {
       sliderState.scrollY = window.scrollY;
-      sessionStorage.setItem(SLIDER_STATE_KEY, JSON.stringify(sliderState));
+      try { sessionStorage.setItem(SLIDER_STATE_KEY, JSON.stringify(sliderState)); } catch (e) {}
     };
 
     document.querySelectorAll('[data-theme-group]').forEach((group, groupIndex) => {
@@ -1419,6 +1387,8 @@
       const getCurrentPage = () => {
         const step = getPageStep();
         if (!step) return 0;
+        const maxLeft = track.scrollWidth - track.clientWidth;
+        if (maxLeft > 1 && track.scrollLeft >= maxLeft - 2) return getPageCount() - 1;
         return Math.max(0, Math.min(getPageCount() - 1, Math.round(track.scrollLeft / step)));
       };
 
@@ -1429,7 +1399,7 @@
 
       const goToPage = (page, behavior = 'smooth') => {
         const targetPage = Math.max(0, Math.min(getPageCount() - 1, page));
-        const targetLeft = targetPage * getPageStep();
+        const targetLeft = Math.min(targetPage * getPageStep(), Math.max(0, track.scrollWidth - track.clientWidth));
 
         if (behavior === 'auto') {
           /* 복원 시 CSS의 scroll-behavior:smooth까지 잠시 꺼서 즉시 해당 카드가 보이게 함 */
@@ -1537,6 +1507,7 @@
       }, { passive:true });
 
       window.addEventListener('resize', () => {
+        if (!track.clientWidth) return;
         const savedPage = Number.isFinite(sliderState[stateKey]) ? sliderState[stateKey] : getCurrentPage();
         buildDots();
         requestAnimationFrame(() => {
@@ -1555,10 +1526,52 @@
 
     window.addEventListener('pageshow', () => {
       requestAnimationFrame(() => {
-        if (Number.isFinite(sliderState.scrollY)) {
-          window.scrollTo({ top: sliderState.scrollY, behavior: 'auto' });
+        if (Number.isFinite(initialScrollY) && !document.querySelector('#collection-overview').hidden) {
+          window.scrollTo({ top: initialScrollY, behavior: 'auto' });
         }
       });
+    });
+
+
+    const overview = document.querySelector('#collection-overview');
+    const list = document.querySelector('#collection-list');
+    const feed = document.querySelector('#collection-feed');
+    const nav = document.querySelector('.collection-nav');
+    const tabs = [...nav.querySelectorAll('[data-filter]')];
+    const allCards = [...overview.querySelectorAll('.game-card')]
+      .sort((a,b) => Number(a.dataset.releaseOrder) - Number(b.dataset.releaseOrder));
+    const filterTitles = {all:'전체 게임',joint:'멍냥 합작',dog:'멍이 컬렉션',cat:'냥이 컬렉션'};
+    const scrollToLibrary = () => {
+      const headerHeight = document.querySelector('.topbar').offsetHeight;
+      const y = document.querySelector('#game-library').getBoundingClientRect().top + window.scrollY - headerHeight;
+      window.scrollTo({top:Math.max(0,y),behavior:'instant'});
+    };
+    const showCollection = (filter) => {
+      const filtered = allCards.filter(card => filter === 'all' || card.dataset.collection === filter);
+      feed.replaceChildren(...filtered.map(card => card.cloneNode(true)));
+      document.querySelector('#collection-list-title').textContent = filterTitles[filter];
+      document.querySelector('#collection-list-count').textContent = String(filtered.length).padStart(2,'0') + ' GAMES · 오래된 순';
+      tabs.forEach(tab => tab.setAttribute('aria-pressed',String(tab.dataset.filter === filter)));
+      overview.hidden = true;
+      list.hidden = false;
+      scrollToLibrary();
+    };
+    const showOverview = (scroll) => {
+      tabs.forEach(tab => tab.setAttribute('aria-pressed','false'));
+      list.hidden = true;
+      feed.replaceChildren();
+      overview.hidden = false;
+      window.dispatchEvent(new Event('resize'));
+      if (scroll) scrollToLibrary();
+    };
+    tabs.forEach(tab => tab.addEventListener('click', () => showCollection(tab.dataset.filter)));
+    document.querySelector('.overview-button').addEventListener('click', () => showOverview(true));
+    document.querySelector('.brand').addEventListener('click', event => {
+      if (!list.hidden) {
+        event.preventDefault();
+        showOverview(false);
+        window.scrollTo({top:0,behavior:'instant'});
+      }
     });
 
     const backToTopBtn = document.querySelector('.back-to-top');
