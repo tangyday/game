@@ -945,6 +945,12 @@
       .collection-tab-icon{font-size:17px;}
       .collection-feed{gap:22px;}
     }
+    /* Desktop overview uses the original text-led main-page layout. */
+    .desktop-overview-copy{display:none;}
+    @media(min-width:821px){
+      main.is-overview .hero-visual-section{display:none;}
+      main.is-overview .desktop-overview-copy{display:block;}
+    }
   </style>
 </head>
 
@@ -959,7 +965,7 @@
     </div>
   </header>
 
-  <main>
+  <main class="is-overview">
     <section class="hero-visual-section">
       <div class="site-shell">
         <div class="hero-visual-frame">
@@ -972,6 +978,11 @@
         <div>
           <div class="eyebrow">Free Game Archive</div>
           <h1>Play something<br>new.</h1>
+          <p class="hero-copy desktop-overview-copy">
+            냥이와 멍이가 만든 무료 온라인 게임 아카이브.<br>
+            스토리형 방탈출부터 가볍게 즐기는 퍼즐까지,<br>
+            별도의 설치 없이 바로 플레이할 수 있어요.
+          </p>
         </div>
 
         <aside class="hero-note">
@@ -1210,21 +1221,7 @@
   <div class="theme-group-title">WORLD TRAVEL</div>
   <div class="theme-slider">
     <div class="games-grid">
-      <a class="game-card" data-collection="dog" data-release-order="18" href="https://nyamplay.pages.dev/fukue-mission2/" target="_blank" rel="noopener noreferrer">
-            <div class="thumb-wrap">
-              <img src="fukue-mission2/images/og-fukue-mission-ja.png" alt="福江島訪問ミッションゲームサムネイル" />
-            </div>
-
-            <div class="card-body">
-              <div class="card-copy">
-                <div class="card-kicker">Created by JH</div>
-                <h3 class="game-title">福江島訪問ミッション</h3>
-                <p class="game-description">ココとナナが福江島の名所を巡り、ミッションや謎に挑む観光脱出ゲーム。</p>
-              </div>
-              <span class="play-btn" aria-hidden="true"></span>
-            </div>
-          </a>
-<a class="game-card" data-collection="dog" data-release-order="15" href="https://nyamplay.pages.dev/shanghai-mission/" target="_blank" rel="noopener noreferrer">
+      <a class="game-card" data-collection="dog" data-release-order="18" href="https://nyamplay.pages.dev/shanghai-mission/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="shanghai-mission/images/og-shanghai-mission.png" alt="코코나나 상하이 미션 게임 썸네일" />
             </div>
@@ -1238,7 +1235,8 @@
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
-<a class="game-card" data-collection="dog" data-release-order="14" href="https://nyamplay.pages.dev/france-mission/" target="_blank" rel="noopener noreferrer">
+
+<a class="game-card" data-collection="dog" data-release-order="15" href="https://nyamplay.pages.dev/france-mission/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="france-mission/images/og-france-mission.png" alt="코코나나 프랑스 미션 게임 썸네일" />
             </div>
@@ -1252,6 +1250,22 @@
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
+
+<a class="game-card" data-collection="dog" data-release-order="14" href="https://nyamplay.pages.dev/fukue-mission2/" target="_blank" rel="noopener noreferrer">
+            <div class="thumb-wrap">
+              <img src="fukue-mission2/images/og-fukue-mission-ja.png" alt="福江島訪問ミッションゲームサムネイル" />
+            </div>
+
+            <div class="card-body">
+              <div class="card-copy">
+                <div class="card-kicker">Created by JH</div>
+                <h3 class="game-title">福江島訪問ミッション</h3>
+                <p class="game-description">ココとナナが福江島の名所を巡り、ミッションや謎に挑む観光脱出ゲーム。</p>
+              </div>
+              <span class="play-btn" aria-hidden="true"></span>
+            </div>
+          </a>
+
 <a class="game-card" data-collection="dog" data-release-order="13" href="https://nyamplay.pages.dev/fukue-mission/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="fukue-mission/images/og-fukue-mission.png" alt="후쿠에섬 방문 미션 게임 썸네일" />
@@ -1266,6 +1280,7 @@
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
+
 <a class="game-card" data-collection="dog" data-release-order="12" href="https://nyamplay.pages.dev/japan-mission/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="japan-mission/images/og-japan-mission.png" alt="코코나나 일본 미션 게임 썸네일" />
@@ -1280,6 +1295,7 @@
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
+
 <a class="game-card" data-collection="dog" data-release-order="11" href="https://nyamplay.pages.dev/mukho-mission/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="mukho-mission/images/og-mukho-mission.png" alt="코코나나 묵호 미션 게임 썸네일" />
@@ -1294,6 +1310,7 @@
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
+
 <a class="game-card" data-collection="dog" data-release-order="10" href="https://nyamplay.pages.dev/busan-mission/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="busan-mission/images/og-busan-mission.png" alt="코코나나 부산 미션 게임 썸네일" />
@@ -1308,6 +1325,7 @@
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a>
+
 <a class="game-card" data-collection="dog" data-release-order="9" href="https://nyamplay.pages.dev/seoul-mission/" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="seoul-mission/images/og-seoul-mission.png" alt="코코나나 서울 미션 게임 썸네일" />
@@ -1584,6 +1602,7 @@
     });
 
 
+    const main = document.querySelector('main');
     const overview = document.querySelector('#collection-overview');
     const list = document.querySelector('#collection-list');
     const feed = document.querySelector('#collection-feed');
@@ -1603,6 +1622,7 @@
       document.querySelector('#collection-list-title').textContent = filterTitles[filter];
       document.querySelector('#collection-list-count').textContent = String(filtered.length).padStart(2,'0') + ' GAMES · 오래된 순';
       tabs.forEach(tab => tab.setAttribute('aria-pressed',String(tab.dataset.filter === filter)));
+      main.classList.remove('is-overview');
       overview.hidden = true;
       list.hidden = false;
       scrollToLibrary();
@@ -1612,6 +1632,7 @@
       list.hidden = true;
       feed.replaceChildren();
       overview.hidden = false;
+      main.classList.add('is-overview');
       window.dispatchEvent(new Event('resize'));
       if (scroll) scrollToLibrary();
     };
