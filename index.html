@@ -785,6 +785,7 @@
 
       .theme-slider .theme-prev,
       .theme-slider .theme-next{
+        position:relative;
         width:44px;
         height:44px;
         flex:0 0 44px;
@@ -803,7 +804,10 @@
       .theme-slider .theme-prev::before,
       .theme-slider .theme-next::before{
         content:"";
+        position:absolute;
         display:block;
+        top:50%;
+        left:50%;
         width:10px;
         height:10px;
         border-top:2px solid currentColor;
@@ -811,11 +815,11 @@
       }
 
       .theme-slider .theme-prev::before{
-        transform:translateX(2px) rotate(-135deg);
+        transform:translate(calc(-50% + 2px),-50%) rotate(-135deg);
       }
 
       .theme-slider .theme-next::before{
-        transform:translateX(-2px) rotate(45deg);
+        transform:translate(calc(-50% - 2px),-50%) rotate(45deg);
       }
 
       .theme-slider .theme-prev:hover,
