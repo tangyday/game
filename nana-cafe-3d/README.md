@@ -8,7 +8,7 @@
 
 - GitHub에 올릴 때는 ZIP을 풀고, `index.html`, `vendor/`, `.nojekyll` 등 내부 파일을 저장소의 게시 폴더에 올립니다. 기존 사이트에 게임을 추가한다면 별도 하위 폴더(예: `catcafe-firstday-3d/`)로 넣어도 됩니다.
 - GitHub Pages를 새로 켜려면 **Settings → Pages → Deploy from a branch → main → /(root)**를 선택합니다. Pages 공개 범위는 저장소 설정을 확인하세요.
-- PC에서 프로젝트 폴더만 시험: 터미널에서 `python -m http.server 8000`을 실행한 후 브라우저에서 `http://localhost:8000/`을 엽니다. ZIP 안의 `index.html`은 모듈을 불러오므로 더블 클릭 대신 서버에서 여세요. 바로 열기용 단일 HTML은 별도로 제공됩니다.
+- PC에서 프로젝트 폴더만 시험: 터미널에서 `python -m http.server 8000`을 실행한 후 브라우저에서 `http://localhost:8000/`을 엽니다. 이 호환판은 일반 스크립트 game.js로 실행됩니다. 실제 배포와 동일한 조건의 검증을 위해 HTTP 서버를 권장합니다.
 - 별도 API, 로그인, CDN이 필요하지 않습니다. WebGL 2가 꺼진 환경에서는 밤꼬리 원본의 소프트웨어 렌더러를 사용합니다.
 - 업로드와 공개 배포는 이 파일에서 자동 실행되지 않습니다.
 
@@ -37,3 +37,9 @@
 - 기존 3D판과 같은 URL에서 파일을 교체하면 브라우저에 남아 있는 기존 저장을 이어 쓸 수 있습니다.
 - 로컬 서체: [Jua](https://github.com/google/fonts/tree/main/ofl/jua), [Gowun Dodum](https://github.com/google/fonts/tree/main/ofl/gowundodum). 게임에 필요한 글자만 포함했으며 OFL 라이선스는 `fonts/`에 있습니다.
 - 표지에 민트, 하늘색, 복숭아색을 적용하고 주문 카운터 안내를 계산대와 케이크 그림으로 바꿨습니다.
+
+## 냠플레이 WebView 호환판
+
+- index.html은 game.js(기존 ES 모듈과 Three.js를 일반 스크립트로 통합한 실행 파일)를 불러옵니다. 원래 JS 소스는 유지했습니다. 소스를 수정한 경우 실행 번들도 다시 생성해야 합니다.
+- WASM 대체 렌더러는 번들에 포함되어 추가 로딩 요청이 필요하지 않습니다.
+- 화면 높이 및 오류 안내를 보완하고 JS/CSS 버전을 갱신했습니다. 기존 저장 키를 유지합니다.
