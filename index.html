@@ -988,7 +988,7 @@
     <div id="game-library">
       <nav class="collection-nav" aria-label="게임 컬렉션">
         <div class="site-shell collection-tabs">
-          <button type="button" data-filter="all" aria-pressed="false" aria-controls="collection-list"><span class="collection-tab-icon" aria-hidden="true">🎮</span><span>전체</span></button>
+          <button type="button" data-filter="all" aria-pressed="true" aria-controls="collection-overview"><span class="collection-tab-icon" aria-hidden="true">🎮</span><span>전체</span></button>
           <button type="button" data-filter="joint" aria-pressed="false" aria-controls="collection-list"><span class="collection-tab-icon is-paw" aria-hidden="true"></span><span>멍냥</span></button>
           <button type="button" data-filter="dog" aria-pressed="false" aria-controls="collection-list"><span class="collection-tab-icon" aria-hidden="true">🐶</span><span>멍이</span></button>
           <button type="button" data-filter="cat" aria-pressed="false" aria-controls="collection-list"><span class="collection-tab-icon" aria-hidden="true">🐱</span><span>냥이</span></button>
@@ -1591,14 +1591,14 @@
     const tabs = [...nav.querySelectorAll('[data-filter]')];
     const allCards = [...overview.querySelectorAll('.game-card')]
       .sort((a,b) => Number(a.dataset.releaseOrder) - Number(b.dataset.releaseOrder));
-    const filterTitles = {all:'전체 게임',joint:'멍냥 합작',dog:'멍이 컬렉션',cat:'냥이 컬렉션'};
+    const filterTitles = {joint:'멍냥 합작',dog:'멍이 컬렉션',cat:'냥이 컬렉션'};
     const scrollToLibrary = () => {
       const headerHeight = document.querySelector('.topbar').offsetHeight;
       const y = document.querySelector('#game-library').getBoundingClientRect().top + window.scrollY - headerHeight;
       window.scrollTo({top:Math.max(0,y),behavior:'instant'});
     };
     const showCollection = (filter) => {
-      const filtered = allCards.filter(card => filter === 'all' || card.dataset.collection === filter);
+      const filtered = allCards.filter(card => card.dataset.collection === filter);
       feed.replaceChildren(...filtered.map(card => card.cloneNode(true)));
       document.querySelector('#collection-list-title').textContent = filterTitles[filter];
       document.querySelector('#collection-list-count').textContent = String(filtered.length).padStart(2,'0') + ' GAMES · 오래된 순';
@@ -1608,14 +1608,17 @@
       scrollToLibrary();
     };
     const showOverview = (scroll) => {
-      tabs.forEach(tab => tab.setAttribute('aria-pressed','false'));
+      tabs.forEach(tab => tab.setAttribute('aria-pressed',String(tab.dataset.filter === 'all')));
       list.hidden = true;
       feed.replaceChildren();
       overview.hidden = false;
       window.dispatchEvent(new Event('resize'));
       if (scroll) scrollToLibrary();
     };
-    tabs.forEach(tab => tab.addEventListener('click', () => showCollection(tab.dataset.filter)));
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      if (tab.dataset.filter === 'all') showOverview(true);
+      else showCollection(tab.dataset.filter);
+    }));
     document.querySelector('.overview-button').addEventListener('click', () => showOverview(true));
     document.querySelector('.brand').addEventListener('click', event => {
       if (!list.hidden) {
