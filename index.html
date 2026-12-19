@@ -851,6 +851,48 @@
       font-weight:750;
       transition:background .2s,color .2s,border-color .2s;
     }
+    .collection-tabs button{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:7px;
+    }
+    .collection-tab-icon{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:1px;
+      font-size:17px;
+      line-height:1;
+      flex-shrink:0;
+      font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+    }
+    .collection-tab-icon.is-paw{
+      position:relative;
+      width:19px;
+      height:19px;
+      color:#bdcaff;
+    }
+    .collection-tab-icon.is-paw::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(ellipse 2px 2.8px at 3px 7px,currentColor 96%,transparent),
+        radial-gradient(ellipse 2px 3px at 7px 4px,currentColor 96%,transparent),
+        radial-gradient(ellipse 2px 3px at 12px 4px,currentColor 96%,transparent),
+        radial-gradient(ellipse 2px 2.8px at 16px 7px,currentColor 96%,transparent);
+    }
+    .collection-tab-icon.is-paw::after{
+      content:"";
+      position:absolute;
+      left:4px;
+      bottom:1px;
+      width:11px;
+      height:9px;
+      border-radius:65% 65% 45% 45%;
+      background:currentColor;
+    }
     .collection-tabs button:hover,.overview-button:hover{
       color:var(--text);
       background:rgba(142,161,255,.10);
@@ -891,7 +933,16 @@
         box-shadow:0 -8px 30px rgba(0,0,0,.25);
       }
       .collection-tabs{gap:6px;padding:10px 0;}
-      .collection-tabs button{min-height:46px;font-size:14px;}
+      .collection-tabs button{
+        min-height:46px;
+        font-size:13px;
+        flex-direction:row;
+        flex-wrap:nowrap;
+        white-space:nowrap;
+        gap:5px;
+        padding:5px 2px;
+      }
+      .collection-tab-icon{font-size:17px;}
       .collection-feed{gap:22px;}
     }
   </style>
@@ -937,10 +988,10 @@
     <div id="game-library">
       <nav class="collection-nav" aria-label="게임 컬렉션">
         <div class="site-shell collection-tabs">
-          <button type="button" data-filter="all" aria-pressed="false" aria-controls="collection-list">전체</button>
-          <button type="button" data-filter="joint" aria-pressed="false" aria-controls="collection-list">멍냥</button>
-          <button type="button" data-filter="dog" aria-pressed="false" aria-controls="collection-list">멍이</button>
-          <button type="button" data-filter="cat" aria-pressed="false" aria-controls="collection-list">냥이</button>
+          <button type="button" data-filter="all" aria-pressed="false" aria-controls="collection-list"><span class="collection-tab-icon" aria-hidden="true">🎮</span><span>전체</span></button>
+          <button type="button" data-filter="joint" aria-pressed="false" aria-controls="collection-list"><span class="collection-tab-icon is-paw" aria-hidden="true"></span><span>멍냥</span></button>
+          <button type="button" data-filter="dog" aria-pressed="false" aria-controls="collection-list"><span class="collection-tab-icon" aria-hidden="true">🐶</span><span>멍이</span></button>
+          <button type="button" data-filter="cat" aria-pressed="false" aria-controls="collection-list"><span class="collection-tab-icon" aria-hidden="true">🐱</span><span>냥이</span></button>
         </div>
       </nav>
       <div id="collection-overview">
