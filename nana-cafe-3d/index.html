@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e6f6f1">
+<meta name="description" content="신입 바리스타 나나와 네 공간을 돌아다니며 여덟 업무를 해결하는 고양이 카페 3D 게임.">
+<title>고양이 카페 첫 출근 · 3D</title>
+<link rel="icon" href="./cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="game" data-room="주문 카운터" data-view="cover">
+  <main id="view" aria-label="고양이 카페 3D 게임 화면" tabindex="0">
+    <div id="viewport"></div>
+    <div id="edge" aria-hidden="true"></div>
+    <div id="waymarks" aria-hidden="true"></div>
+    <div id="aim" aria-hidden="true"></div>
+  </main>
+  <div id="hud" hidden>
+    <header id="hud-head">
+      <div class="location"><img src="./cat.svg" alt=""><div><span id="case-label">나나의 첫 출근</span><h2 id="room">주문 카운터</h2></div></div>
+      <nav class="hud-actions" aria-label="게임 메뉴">
+        <button class="small" data-act="pack" id="pack-btn" title="나나의 수첩 (I)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8" width="17" height="12" rx="2"/><path d="M8 8V6a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 16 6v2M4 13h16m-9 0v2h2v-2"/></svg><span>기록 <b id="count">0</b></span></button>
+        <button class="small" data-act="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M8.5 13.5a6 6 0 1 1 7 0c-.6.5-.9 1.2-.9 2h-5.2c0-.8-.3-1.5-.9-2Z"/></svg><span>힌트</span></button>
+        <button class="small save-hud" data-act="records" aria-label="저장·불러오기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11l3 3v14H5zM8 3.5v6h8v-5M8 20.5v-7h8v7"/></svg><span>저장</span></button>
+        <button class="small icon-btn" data-act="menu" aria-label="설정과 메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+      </nav>
+    </header>
+    <div id="quest"><span class="label">나나의 수첩</span><p id="goal">메뉴판과 첫 주문표를 살펴봐.</p><div id="local-goals" aria-label="현재 방의 두 문제"></div><div id="progress" aria-label="진행 상황"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+    <div id="notice" role="status"></div>
+    <div id="zone-flash" aria-hidden="true"></div>
+    <button id="prompt" data-act="interact"><kbd>E</kbd><span id="prompt-text">조사</span></button>
+    <p id="pc-help"><kbd>W A S D</kbd> 이동 <i></i> <kbd>드래그 / ← →</kbd> 시점 <i></i> <kbd>Shift</kbd> 달리기</p>
+    <div id="touch">
+      <div id="stick" aria-label="이동 조이스틱"><div id="knob"></div><span>이동</span></div>
+      <div class="touch-right"><button class="touch-act" data-act="interact"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="5.7"/><path d="m14.2 14.2 5 5"/></svg><span>조사</span></button><button class="touch-run" data-act="viewcenter" aria-label="시점을 나나 뒤로 맞추기">시점 맞춤</button></div>
+    </div>
+  </div>
+  <section id="cover">
+    <img class="cover-img" src="./cover.webp" alt="">
+    <div class="cover-scrim"></div>
+    <div class="cover-brand"><img src="./cat.svg" alt=""> 코코와 나나</div>
+    <div class="cover-copy">
+      <span class="label cover-eyebrow">코코와 나나의 작은 이야기</span>
+      <h1>고양이 카페<br><span>첫 출근</span></h1>
+      <p>오늘은 나나가 바리스타로 처음 출근하는 날.<br>첫 주문부터 코코의 창가석 배달까지 도와줘.</p>
+      <div class="btn-row"><button id="play" class="major" data-act="play" disabled>카페 문 열기</button><button class="alt" data-act="records" disabled>저장 불러오기</button><button class="alt" data-act="help" disabled>조작법</button></div>
+      <div class="cover-detail"><span>4개 공간 · 8개 퍼즐</span><span>시간 제한 없음</span><span>자동 저장 + 수동 3칸</span></div>
+      <p id="fallback" role="alert" hidden></p>
+    </div>
+    <span class="cover-mark" aria-hidden="true">첫 주문, 첫 인사, 첫 배달</span>
+  </section>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
