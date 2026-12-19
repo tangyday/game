@@ -873,31 +873,11 @@
       flex-shrink:0;
       font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
     }
-    .collection-tab-icon.is-paw{
-      position:relative;
+    .collection-tab-icon.favicon-icon{
+      display:block;
       width:19px;
       height:19px;
-      color:#bdcaff;
-    }
-    .collection-tab-icon.is-paw::before{
-      content:"";
-      position:absolute;
-      inset:0;
-      background:
-        radial-gradient(ellipse 2px 2.8px at 3px 7px,currentColor 96%,transparent),
-        radial-gradient(ellipse 2px 3px at 7px 4px,currentColor 96%,transparent),
-        radial-gradient(ellipse 2px 3px at 12px 4px,currentColor 96%,transparent),
-        radial-gradient(ellipse 2px 2.8px at 16px 7px,currentColor 96%,transparent);
-    }
-    .collection-tab-icon.is-paw::after{
-      content:"";
-      position:absolute;
-      left:4px;
-      bottom:1px;
-      width:11px;
-      height:9px;
-      border-radius:65% 65% 45% 45%;
-      background:currentColor;
+      object-fit:contain;
     }
     .collection-tabs button:hover,.overview-button:hover{
       color:var(--text);
@@ -954,6 +934,11 @@
     /* Desktop overview uses the original text-led main-page layout. */
     .desktop-overview-copy{display:none;}
     @media(min-width:821px){
+      .topbar{
+        background:#090b10;
+        backdrop-filter:none;
+        -webkit-backdrop-filter:none;
+      }
       main.is-overview .hero-visual-section{display:none;}
       main.is-overview .desktop-overview-copy{display:block;}
     }
@@ -1006,7 +991,7 @@
       <nav class="collection-nav" aria-label="게임 컬렉션">
         <div class="site-shell collection-tabs">
           <button type="button" data-filter="all" aria-pressed="true" aria-controls="collection-overview"><span class="collection-tab-icon" aria-hidden="true">🎮</span><span>전체</span></button>
-          <button type="button" data-filter="joint" aria-pressed="false" aria-controls="collection-list"><span class="collection-tab-icon is-paw" aria-hidden="true"></span><span>멍냥</span></button>
+          <button type="button" data-filter="joint" aria-pressed="false" aria-controls="collection-list"><img class="collection-tab-icon favicon-icon" src="nyamplay-paw.png" alt="" aria-hidden="true" /><span>멍냥</span></button>
           <button type="button" data-filter="dog" aria-pressed="false" aria-controls="collection-list"><span class="collection-tab-icon" aria-hidden="true">🐶</span><span>멍이</span></button>
           <button type="button" data-filter="cat" aria-pressed="false" aria-controls="collection-list"><span class="collection-tab-icon" aria-hidden="true">🐱</span><span>냥이</span></button>
         </div>
@@ -1439,6 +1424,12 @@
     })();
 
     const initialScrollY = sliderState.scrollY;
+    const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+    // Start at the newest game on fresh entry or reload. Preserve history navigation.
+    const resetSlidersOnLoad = navigationType !== 'back_forward';
+    if (resetSlidersOnLoad) {
+      Object.keys(sliderState).filter(key => key.startsWith('theme-')).forEach(key => delete sliderState[key]);
+    }
     const saveSliderState = () => {
       sliderState.scrollY = window.scrollY;
       try { sessionStorage.setItem(SLIDER_STATE_KEY, JSON.stringify(sliderState)); } catch (e) {}
@@ -1594,10 +1585,18 @@
         });
       });
 
-      const savedPage = Number.isFinite(sliderState[stateKey]) ? sliderState[stateKey] : 0;
+      const savedPage = resetSlidersOnLoad ? 0 : (Number.isFinite(sliderState[stateKey]) ? sliderState[stateKey] : 0);
       goToPage(savedPage, 'auto');
       buildDots();
       updateControls();
+
+      window.addEventListener('pageshow', event => {
+        if (!resetSlidersOnLoad || event.persisted) return;
+        requestAnimationFrame(() => {
+          goToPage(0, 'auto');
+          updateControls();
+        });
+      });
     });
 
     window.addEventListener('pagehide', saveSliderState);
