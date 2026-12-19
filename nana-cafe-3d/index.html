@@ -22,6 +22,32 @@
 <title>고양이 카페 첫 출근 · 3D</title>
 <link rel="icon" href="./cat.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
+<style id="cafe-viewport">
+  /* Keep the game sized to its own WebView, not the document body. */
+  #game {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  #game #view, #game #viewport, #game #cover, #game #hud {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+  @media (max-height: 390px) {
+    #game #cover {
+      align-items: flex-start;
+      overflow-y: auto;
+    }
+  }
+</style>
 </head>
 <body>
 <div id="game" data-room="주문 카운터" data-view="cover">
