@@ -55,6 +55,63 @@
   #modal.compat-dialog[open] {display:block;position:fixed;z-index:100;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;}
   body.compat-dialog-open::after {content:"";position:fixed;inset:0;background:rgba(20,30,25,.65);z-index:99;}
   #fallback:not([hidden]) {display:block!important;}
+
+  /* Mobile cover: use the game's measured viewport rather than WebView media orientation. */
+  #game.cover-portrait #cover:not([hidden]) {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    background:#eef9f1;
+    padding:calc(var(--cover-art-height, 290px) - 12px) 18px 20px;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  #game.cover-portrait #cover .cover-img {
+    position:absolute;top:0;left:0;right:auto;bottom:auto;
+    width:100%;height:var(--cover-art-height, 290px);
+    object-fit:cover;object-position:100% 42%;
+    z-index:-2;
+  }
+  #game.cover-portrait #cover .cover-scrim {
+    position:absolute;top:0;left:0;right:auto;bottom:auto;
+    width:100%;height:var(--cover-art-height, 290px);
+    background:linear-gradient(0deg,#eef9f1 0%,rgba(238,249,241,.7) 11%,rgba(238,249,241,0) 30%);
+  }
+  #game.cover-portrait #cover .cover-brand {
+    top:12px;left:14px;max-width:calc(100% - 28px);
+    font-size:14px;padding:4px 11px 4px 5px;gap:7px;
+  }
+  #game.cover-portrait #cover .cover-brand img {width:28px;height:28px}
+  #game.cover-portrait #cover .cover-copy {
+    width:100%;max-width:430px;padding:0;flex:0 0 auto;text-align:center;
+  }
+  #game.cover-portrait #cover .cover-eyebrow {display:inline-flex;font-size:12px;padding:4px 10px;letter-spacing:0;max-width:100%}
+  #game.cover-portrait #cover h1 {
+    font-size:clamp(32px,8vw,47px);line-height:1.06;letter-spacing:-.025em;margin:9px 0 12px;
+  }
+  #game.cover-portrait #cover .cover-copy p {
+    font-size:14px;line-height:1.5;margin:0 0 14px;font-weight:700;word-break:keep-all;
+  }
+  #game.cover-portrait #cover .btn-row {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    width:100%;max-width:none;gap:8px;align-items:stretch;
+  }
+  #game.cover-portrait #cover .btn-row button {
+    font-size:15px;min-height:44px;min-width:0;width:100%;padding:8px 6px;
+    white-space:nowrap;
+  }
+  #game.cover-portrait #cover #play {grid-column:1 / -1;min-height:48px;font-size:17px}
+  #game.cover-portrait #cover .cover-detail {
+    justify-content:center;gap:4px 11px;font-size:12px;line-height:1.5;margin-top:14px;
+  }
+  #game.cover-portrait #cover .cover-detail span {white-space:nowrap}
+  #game.cover-portrait #cover .cover-detail span+span:before {display:none}
+  #game.cover-portrait #cover .cover-mark {display:none}
+  #game.cover-portrait #cover #fallback:not([hidden]) {margin:12px 0 0}
+
 </style>
 </head>
 <body>
@@ -104,7 +161,20 @@
 <script>
 (function(){
  var root=document.getElementById('game'), msg=document.getElementById('fallback'), ready=false;
- function size(){var h=window.innerHeight||document.documentElement.clientHeight;if(h>0)document.documentElement.style.setProperty('--cafe-height',h+'px');}
+ function size(){
+   var h=window.innerHeight||document.documentElement.clientHeight;
+   if(h>0)document.documentElement.style.setProperty('--cafe-height',h+'px');
+   var w=root.clientWidth||window.innerWidth||document.documentElement.clientWidth;
+   var gh=root.clientHeight||h;
+   var phone=/Android|iPhone|iPod/i.test(navigator.userAgent||'') || (navigator.maxTouchPoints||0)>0;
+   var screenPortrait=window.screen&&window.screen.height>window.screen.width;
+   var portrait=(w<=1000&&gh>w*1.06)||(phone&&screenPortrait&&w<=1000&&gh>w*.78);
+   root.classList.toggle('cover-portrait',portrait);
+   if(portrait&&w>0&&gh>0){
+     var art=Math.round(Math.max(150,Math.min(gh*.46,w*.86,gh-350)));
+     root.style.setProperty('--cover-art-height',art+'px');
+   }
+ }
  function showError(message){if(ready)return;msg.hidden=false;msg.textContent=message;}
  window.cafeLoadError=function(){showError('게임 파일을 불러오지 못했어. 잠시 후 다시 열어 줘.');};
  window.addEventListener('error',function(e){if(e.message)showError('게임 실행 준비 중 오류가 발생했어. 페이지를 다시 열어 줘.');});
@@ -114,6 +184,7 @@
  window.addEventListener('pageshow',size);
  if(window.visualViewport)window.visualViewport.addEventListener('resize',size);
  size();
+ if(window.ResizeObserver)new ResizeObserver(size).observe(root);
  setTimeout(function(){if(!ready)showError('게임이 아직 준비되지 않았어. 연결 상태를 확인하고 다시 열어 줘.');},10000);
 })();
 </script>
