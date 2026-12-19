@@ -772,8 +772,8 @@
       .theme-slider .theme-arrows{
         position:absolute;
         top:50%;
-        left:-72px;
-        right:-72px;
+        left:-56px;
+        right:-56px;
         bottom:auto;
         display:flex;
         justify-content:space-between;
@@ -785,31 +785,57 @@
 
       .theme-slider .theme-prev,
       .theme-slider .theme-next{
-        width:46px;
-        height:46px;
-        flex:0 0 46px;
-        border:0;
-        border-radius:0;
-        background:transparent;
-        color:#c9d3fa;
-        font-size:32px;
-        font-weight:400;
-        box-shadow:none;
+        width:44px;
+        height:44px;
+        flex:0 0 44px;
+        border:1px solid rgba(185,200,255,.18);
+        border-radius:50%;
+        background:#171c28;
+        color:#dce4ff;
+        font-size:0;
+        padding:0;
+        box-shadow:0 4px 14px rgba(0,0,0,.23);
         backdrop-filter:none;
         -webkit-backdrop-filter:none;
         pointer-events:auto;
       }
 
+      .theme-slider .theme-prev::before,
+      .theme-slider .theme-next::before{
+        content:"";
+        display:block;
+        width:10px;
+        height:10px;
+        border-top:2px solid currentColor;
+        border-right:2px solid currentColor;
+      }
+
+      .theme-slider .theme-prev::before{
+        transform:translateX(2px) rotate(-135deg);
+      }
+
+      .theme-slider .theme-next::before{
+        transform:translateX(-2px) rotate(45deg);
+      }
+
       .theme-slider .theme-prev:hover,
       .theme-slider .theme-next:hover{
-        background:transparent;
+        border-color:rgba(185,200,255,.55);
+        background:#282f46;
         color:#fff;
+      }
+
+      .theme-slider .theme-prev:focus-visible,
+      .theme-slider .theme-next:focus-visible{
+        outline:2px solid var(--accent);
+        outline-offset:3px;
       }
 
       .theme-slider .theme-prev:disabled,
       .theme-slider .theme-next:disabled{
-        opacity:.24;
+        opacity:.30;
         pointer-events:none;
+        box-shadow:none;
       }
     }
 
@@ -902,7 +928,7 @@
     .collection-feed{
       display:grid;
       grid-template-columns:minmax(0,1fr);
-      gap:34px;
+      gap:54px;
       max-width:660px;
       margin:0 auto;
     }
@@ -929,7 +955,7 @@
         padding:5px 2px;
       }
       .collection-tab-icon{font-size:17px;}
-      .collection-feed{gap:30px;}
+      .collection-feed{gap:46px;}
     }
     /* Desktop overview uses the original text-led main-page layout. */
     .desktop-overview-copy{display:none;}
