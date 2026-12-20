@@ -295,14 +295,29 @@ function closest(){
  $('#prompt').hidden=!near||s.won||ending>0;$('#prompt-text').textContent=near?name(near)+' · 조사':'조사';
 }
 function updateLabels(){
- const {world,cam,marks,tmp}=engine;
+ const {world,cam,marks,tmp}=engine, width=viewport.clientWidth,height=viewport.clientHeight;
+ const candidates=[], occupied=[];
  for(let i=0;i<world.objects.length;i++){
   const o=world.objects[i],el=marks[i],d=Math.hypot(o.x-s.x,o.z-s.z);
-  if(s.won||o.room!==locate(s.z)||!visible(o)||d>6||(isGate(o.id)&&d>4)||rayNear(s.x,s.z,o.x,o.z,.01,isGate(o.id)?.66:.84)!==null){el.hidden=true;continue}
-  tmp.set(o.x,o.y+(o.labelLift??.25),o.z).project(cam);
-  if(tmp.z<=-1||tmp.z>=1||Math.abs(tmp.x)>.92||tmp.y>.77||tmp.y<-.68){el.hidden=true;continue}
-  el.hidden=false;el.style.left=((tmp.x+1)*.5*viewport.clientWidth)+'px';el.style.top=((1-tmp.y)*.5*viewport.clientHeight)+'px';
-  const j=puzzleId(o.id);el.className='mark'+((j>=0&&s.done[j])||s.found.includes(o.id)?' found':'')+(o===near?' focus':'');
+  if(s.won||o.room!==locate(s.z)||!visible(o)||d>6||(isGate(o.id)&&d>4)||(o.id==='exit'&&!s.done[7])||rayNear(s.x,s.z,o.x,o.z,.01,isGate(o.id)?.66:.84)!==null){el.hidden=true;continue}
+  const lift=o.labelLift==null?(isGate(o.id)?.40:.25):o.labelLift;
+  tmp.set(o.x,o.y+lift,o.z).project(cam);
+  if(tmp.z<=-1||tmp.z>=1||Math.abs(tmp.x)>.97||tmp.y>.83||tmp.y<-.79){el.hidden=true;continue}
+  const j=puzzleId(o.id);
+  el.className='mark'+((j>=0&&s.done[j])||s.found.includes(o.id)?' found':'')+(o===near?' focus':'');
+  el.hidden=false;
+  candidates.push({el,o,d,x:(tmp.x+1)*.5*width,y:(1-tmp.y)*.5*height});
+ }
+ candidates.sort((a,b)=>(a.o===near?-1:b.o===near?1:a.d-b.d));
+ for(const c of candidates){
+  const w=c.el.offsetWidth,h=c.el.offsetHeight,x=Math.max(w/2+5,Math.min(width-w/2-5,c.x));
+  let placed=false;
+  for(const dy of [0,-28,28]){
+   const y=c.y+dy,r={l:x-w/2-4,r:x+w/2+4,t:y-h-3,b:y+3};
+   if(r.t<4||r.b>height-4||occupied.some(a=>r.l<a.r&&r.r>a.l&&r.t<a.b&&r.b>a.t))continue;
+   c.el.style.left=x+'px';c.el.style.top=y+'px';occupied.push(r);placed=true;break;
+  }
+  c.el.hidden=!placed;
  }
 }
 async function mountEngine(){

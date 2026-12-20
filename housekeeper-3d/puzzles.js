@@ -262,7 +262,7 @@ export const puzzles=[
     "digits": 4
   },
   {
-    "label": "현관문",
+    "label": "출근 순서",
     "title": "출근시키기",
     "icon": "🚪",
     "room": 3,

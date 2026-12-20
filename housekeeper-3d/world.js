@@ -299,7 +299,7 @@ export function buildWorld(T){
     box(accent,0,y,.035,.64,.06,.46,.08,g);
     box('white',.035,y+.04,.07,.51,.026,.37,.08,g);
     for(let j=0;j<3;j++)box(j?'mistBlue':'rose',.026,y+.058,.015+j*.086,.29-j*.035,.006,.027,.08,g);
-    sign('card'+title,title,0,y+.35,-.117,.82,.21,0,g,['#f8f2e9','#496d60','#93a997']);
+    // Keep the paper prop; its interactive floating nameplate is sufficient.
   }
   function bed(x,z,awakePose=false){
     const g=group(x,0,z);
@@ -338,7 +338,7 @@ export function buildWorld(T){
   function propAt(id,x,z,y,r,draw,opts={}){
     const g=prop(id,x,z,y,r,draw,opts);
     if(opts.rot!==undefined)g.rotation.y=opts.rot;
-    const a=objects[objects.length-1];a.labelLift=opts.lift??.13;
+    const a=objects[objects.length-1];a.labelLift=({"schedule":1.14,"p0":1.68,"phone":1.16,"p1":1.5,"card":1.14,"p2":1.62,"kettleNote":1.53,"p3":1.7,"coco":1.43,"basket":1.15,"p4":0.7,"vacuumNote":0.56,"coco2":1.77,"p5":0.77,"checklist":1.14,"p6":1.78,"shoeNote":1.4,"coco3":1.46,"p7":1.32}[id]??(y+.13))-y;
     if(opts.radius)a.radius=opts.radius;
     return g;
   }
