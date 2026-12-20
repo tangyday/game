@@ -123,7 +123,7 @@ export function buildWorld(T){
       box('cham',s*1.525,1.46,z+.41,.044,2.64,.064);box('bronze',s*1.587,.15,z+.05,.29,.23,.79);
       for(const y of [.5,2.58])ball('gold',s*1.58,y,z+.439,.09,.09,.041,scene);
     }
-    sign(i===0?'entryEnd':'zone'+i,i===0?'NANA’S CAFE':r.title,0,3.39,z+.328,(i===4?1.68:1.72),.286);
+    // The floating gate label and room heading identify the destination.
   }
   function lantern(x,y,z,ry=0,s=1){
     const g=group(x,y,z);g.rotation.y=ry;g.scale.setScalar(s);
@@ -259,13 +259,15 @@ export function buildWorld(T){
     cyl('bronze',0,.981,0,.397,.057,.397,g);ball('gold',0,1.045,0,.304,.184,.304,g);
     cyl('cham',0,1.165,0,.057,.088,.057,g);ball('gold',0,1.211,0,.094,.048,.094,g);
   }
-  function stand(g,id,name,theme='#58796d'){
-    consoleTable(g,'sage',1.24);box('oakDark',0,1.15,-.02,.065,.428,.075,0,g);
-    sign(id,name,0,1.41,.08,1.04,.31,0,g,[theme,'#fff0d0','#d9b688']);
+  function stand(g){
+    // Leave the furniture and interactive light; the hovering name replaces its plaque.
+    consoleTable(g,'sage',1.24);
   }
-  function labelsGrid(g,id,title,rows,y=1.57){
-    tex('grid_'+id,512,370,(c,w,h)=>{c.fillStyle='#355c50';c.fillRect(0,0,w,h);c.strokeStyle='#e3bc89';c.lineWidth=8;c.strokeRect(12,12,w-24,h-24);c.fillStyle='#fff5db';c.font='40px CafeTitle, sans-serif';c.textAlign='center';c.fillText(title,w*.5,69,w-85);c.font='600 33px CafeBody, sans-serif';c.textAlign='left';
-      rows.forEach((t,i)=>c.fillText(t,49,134+i*54,w-99));
+  function labelsGrid(g,id,rows,y=1.57){
+    // The floating label supplies the title. Retain only the useful clue rows.
+    tex('grid_'+id,512,370,(c,w,h)=>{c.fillStyle='#355c50';c.fillRect(0,0,w,h);c.strokeStyle='#e3bc89';c.lineWidth=8;c.strokeRect(12,12,w-24,h-24);c.fillStyle='#fff5db';c.font='600 33px CafeBody, sans-serif';c.textAlign='left';
+      const y0=(h-(rows.length-1)*54)/2+11;
+      rows.forEach((t,i)=>c.fillText(t,49,y0+i*54,w-99));
     });
     box('oakDark',0,y,.028,1.47,1.10,.095,0,g);tile('grid_'+id,0,y,.082,1.41,1.043,0,0,g);
   }
@@ -295,10 +297,10 @@ export function buildWorld(T){
     g.userData.noBatch=true;const light=gem('amber',x,y,z,.098,.12,.10,g);const sh=glow(x,y,z+.04,.56,.56,g);indicators[i]={light,sh};
   }
   // Counter: menu, first order, register, cake cabinet and service bell.
-  prop('menu',-3.23,-.19,1.73,0,g=>{consoleTable(g);labelsGrid(g,'menu','오늘의 메뉴판',['따뜻한 라떼　　5','딸기 케이크　　4','발바닥 초코　　4','블루베리 머핀　4']);},{w:1.49});
-  prop('order',3.20,.20,1.14,0,g=>{desk(g);paper(g,'첫 주문표');cup(g,-.49,.90,-.12,'cup','tea',.8);sign('order','첫 주문표',0,1.29,-.16,.89,.25,0,g);});
+  prop('menu',-3.23,-.19,1.73,0,g=>{consoleTable(g);labelsGrid(g,'menu',['따뜻한 라떼　　5','딸기 케이크　　4','발바닥 초코　　4','블루베리 머핀　4']);},{w:1.49});
+  prop('order',3.20,.20,1.14,0,g=>{desk(g);paper(g,'첫 주문표');cup(g,-.49,.90,-.12,'cup','tea',.8);});
   prop('p0',3.2,-2.46,1.4,0,g=>{consoleTable(g);box('oakDark',0,1.012,0,.67,.16,.47,0,g);box('dark',0,1.192,-.115,.52,.31,.11,0,g);
-    sign('register','계산대',0,1.205,-.052,.46,.23,0,g);for(let i=0;i<12;i++)box('cream',(i%4-1.5)*.093,1.095,.057+Math.floor(i/4)*.068,.065,.022,.049,0,g);activeLamp(0,g);
+    for(let i=0;i<12;i++)box('cream',(i%4-1.5)*.093,1.095,.057+Math.floor(i/4)*.068,.065,.022,.049,0,g);activeLamp(0,g);
   });
   prop('display',-3.23,-2.72,1.31,0,g=>{consoleTable(g,'sage',1.75);for(let i=0;i<3;i++)cake(g,(i-1)*.53,.96,.044,i,.95);
     for(const x of [-.87,.87])box('bronze',x,1.16,0,.047,.396,.74,0,g);
@@ -307,33 +309,43 @@ export function buildWorld(T){
   },{w:1.82});
   prop('p1',-.1,-4.40,1.23,0,g=>{consoleTable(g,'burg',.97);bell(g);activeLamp(1,g,.33,1.14,.17)},{w:.98,d:.78});
   // Floor seating: three visible cushion colors and the guest relationship.
-  prop('reservation',-3.19,-8.06,1.24,1,g=>{desk(g);paper(g,'예약 명단');sign('reservation','예약 명단',0,1.24,-.13,.98,.24,0,g);});
-  prop('seatmap',3.15,-8.20,1.54,1,g=>{consoleTable(g,'sage');labelsGrid(g,'seating','오늘의 좌석',['1　창가 · 파란 쿠션','2　책장 · 초록 쿠션','3　중앙 · 분홍 쿠션']);},{w:1.5});
+  prop('reservation',-3.19,-8.06,1.24,1,g=>{desk(g);paper(g,'예약 명단');});
+  prop('seatmap',3.15,-8.20,1.54,1,g=>{consoleTable(g,'sage');labelsGrid(g,'seating',['1　창가 · 파란 쿠션','2　책장 · 초록 쿠션','3　중앙 · 분홍 쿠션']);},{w:1.5});
   table(-3.21,-12.59,'blue');chair(-3.21,-13.53,'blue',0);chair(-3.21,-11.58,'blue',PI);
   prop('coco',-3.20,-13.45,1.26,1,g=>guest('coco',g),{collide:false,w:.7,depth:.69});
   objects.at(-1).labelAvoid={x:-3.20,z:-13.45};
-  prop('p2',3.16,-11.21,1.32,1,g=>{stand(g,'seatcode','좌석 번호표');activeLamp(2,g)});
-  prop('p3',3.16,-14.18,1.37,1,g=>{stand(g,'guide','안내 순서표');paper(g,'자리 안내');activeLamp(3,g)});
+  prop('p2',3.16,-11.21,1.32,1,g=>{
+    stand(g);
+    // A pastel blue clipboard distinguishes this seat-number station from the paper at p3.
+    const file=group(-.10,.9525,.035,g);file.name='seat-number-file';file.rotation.y=.14;
+    box('mistBlue',0,.023,0,.43,.044,.56,0,file);
+    box('cream',0,.055,.018,.363,.020,.459,0,file);
+    box('white',0,.069,.019,.347,.010,.440,0,file);
+    box('bronze',0,.084,-.178,.135,.024,.077,0,file);
+    box('cham',0,.102,-.181,.101,.013,.030,0,file);
+    box('sage',-.057,.076,-.091,.171,.003,.018,0,file);
+    for(let i=0;i<4;i++)box('steel',-.013,.076,-.024+i*.055,.256-(i%2)*.041,.003,.009,0,file);
+    activeLamp(2,g);
+  });
+  prop('p3',3.16,-14.18,1.37,1,g=>{stand(g);paper(g,'자리 안내');activeLamp(3,g)});
   table(-2.85,-15.32,'rose');chair(-3.68,-15.32,'rose',PI/2);
   // Leave the 안내 데스크 corner open: the plant remains, with no table in front.
   // Guest orders: physical characters, menu numbers and the queue bell.
-  prop('guestorders',-3.22,-19.24,1.23,2,g=>{desk(g);paper(g,'새 주문표',-.29,.93,.11);paper(g,'주문 메모',.31,.95,.08);sign('guests','새 주문표',0,1.25,-.17,.96,.23,0,g);});
-  prop('guestmenu',3.24,-19.35,1.58,2,g=>{consoleTable(g,'sage',1.4);labelsGrid(g,'menu2','메뉴 번호표',['1　딸기 / 따뜻한 라떼','2　초코 / 아이스티','3　머핀 / 녹차']);},{w:1.48});
+  prop('guestorders',-3.22,-19.24,1.23,2,g=>{desk(g);paper(g,'새 주문표',-.29,.93,.11);paper(g,'주문 메모',.31,.95,.08);});
+  prop('guestmenu',3.24,-19.35,1.58,2,g=>{consoleTable(g,'sage',1.4);labelsGrid(g,'menu2',['1　딸기 / 따뜻한 라떼','2　초코 / 아이스티','3　머핀 / 녹차']);},{w:1.48});
   table(-3.21,-23.22,'rose');chair(-3.21,-24.21,'rose',0);
   prop('p4',-3.24,-24.15,1.26,2,g=>{guest('orange',g);activeLamp(4,g,.41,1.18,.1);},{collide:false,w:.72,depth:.78});
   table(3.15,-23.30,'rose');chair(3.15,-24.26,'rose',0);
   prop('tux',3.16,-24.22,1.26,2,g=>guest('tux',g),{collide:false,w:.75,depth:.69});
   prop('p5',3.15,-26.32,1.25,2,g=>{consoleTable(g,'burg',1.16);bell(g);activeLamp(5,g,.43,1.17,.21)});
   // Pickup and the second physical window table complete the delivery.
-  prop('pickup',-3.26,-30.88,1.53,3,g=>{consoleTable(g,'sage',1.50);labelsGrid(g,'pickup','픽업대 표시',['1　빨간 원 · 딸기 케이크','2　발바닥 · 초코케이크','3　별 · 블루베리 머핀']);},{w:1.58});
-  prop('ticket',3.23,-31.31,1.25,3,g=>{desk(g);paper(g,'코코 주문표');sign('ticket','코코 주문표',0,1.28,-.17,.98,.23,0,g);});
+  prop('pickup',-3.26,-30.88,1.53,3,g=>{consoleTable(g,'sage',1.50);labelsGrid(g,'pickup',['1　빨간 원 · 딸기 케이크','2　발바닥 · 초코케이크','3　별 · 블루베리 머핀']);},{w:1.58});
+  prop('ticket',3.23,-31.31,1.25,3,g=>{desk(g);paper(g,'코코 주문표');});
   prop('p6',-3.26,-33.46,1.31,3,g=>{consoleTable(g);box('cham',0,.977,.046,.90,.074,.56,0,g);cake(g,-.24,1.014,.06,0,.92);cup(g,.24,1.01,.08,'cup','coffee',.96);activeLamp(6,g,.48,1.3,.12)});
-  prop('p7',3.22,-34.85,1.38,3,g=>{stand(g,'delivery','배달 동선');paper(g,'창가석 안내');activeLamp(7,g)});
+  prop('p7',3.22,-34.85,1.38,3,g=>{stand(g);paper(g,'창가석 안내');activeLamp(7,g)});
   prop('exit',-.55,-37.18,1.15,3,g=>{
     cyl('oakDark',0,.456,0,.184,.90,.184,g);cyl('bronze',0,.079,0,.53,.146,.50,g);cyl('warmOak',0,.913,0,1.33,.11,1.33,g);
-    // Place the physical seat plaque on the front edge, beneath the tabletop.
-    box('oakDark',0,.856,.655,.87,.205,.09,0,g);
-    sign('table1','1번 · 코코',0,.856,.704,.85,.19,0,g);
+    // Keep Coco's table free of the old blue seat plaque and backing.
   },{d:1.3,w:1.3});
   objects.at(-1).labelAvoid={x:-.54,z:-38.25};
   chair(-.54,-38.25,'blue',0);guest('coco',group(-.54,0,-38.25));
