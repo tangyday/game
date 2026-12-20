@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e6f6f1">
+<meta name="description" content="늦잠 잔 집사를 위해 나나와 함께 네 방을 탐험하고 8개의 아침 퍼즐을 풀어요.">
+<!-- 공유 서비스 호환성을 높이려면 og:image와 twitter:image에 게시된 이미지 전체 HTTPS 주소를 넣으세요. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="집사 출근시키기 · 3D">
+<meta property="og:description" content="늦잠 잔 집사를 위해 나나와 함께 네 방을 탐험하고 8개의 아침 퍼즐을 풀어요.">
+<meta property="og:image" content="./og-housekeeper.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="아침 침실에서 알람 시계를 살펴보는 고양이 나나와 코코">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="집사 출근시키기 · 3D">
+<meta name="twitter:description" content="늦잠 잔 집사를 위해 나나와 함께 네 방을 탐험하고 8개의 아침 퍼즐을 풀어요.">
+<meta name="twitter:image" content="./og-housekeeper.jpg">
+<title>집사 출근시키기 · 3D</title>
+<link rel="icon" href="./cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css?v=20261221-morning1">
+<style id="cafe-viewport">
+  /* Keep the game sized to its own WebView, not the document body. */
+  #game {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--cafe-height, 100vh);
+    min-height: 1px;
+    overflow: hidden;
+  }
+  #game #view, #game #viewport, #game #cover, #game #hud {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+  @media (max-height: 390px) {
+    #game #cover {
+      align-items: flex-start;
+      overflow-y: auto;
+    }
+  }
+  html,body {margin:0;width:100%;height:100%;overflow:hidden;background:#e6f6f1;}
+  #game #cover:not([hidden]) {visibility:visible;}
+  #modal {max-height:calc(var(--cafe-height, 100vh) - 1.25rem);}
+  #modal.compat-dialog:not([open]) {display:none;}
+  #modal.compat-dialog[open] {display:block;position:fixed;z-index:100;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;}
+  body.compat-dialog-open::after {content:"";position:fixed;inset:0;background:rgba(20,30,25,.65);z-index:99;}
+  #fallback:not([hidden]) {display:block!important;}
+</style>
+</head>
+<body>
+<div id="game" data-room="침실" data-view="cover">
+  <main id="view" aria-label="집사 출근시키기 3D 게임 화면" tabindex="0">
+    <div id="viewport"></div>
+    <div id="edge" aria-hidden="true"></div>
+    <div id="waymarks" aria-hidden="true"></div>
+    <div id="aim" aria-hidden="true"></div>
+  </main>
+  <div id="hud" hidden>
+    <header id="hud-head">
+      <div class="location"><img src="./cat.svg" alt=""><div><span id="case-label">기상 작전</span><h2 id="room">침실</h2></div></div>
+      <nav class="hud-actions" aria-label="게임 메뉴">
+        <button class="small" data-act="pack" id="pack-btn" title="나나의 수첩 (I)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8" width="17" height="12" rx="2"/><path d="M8 8V6a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 16 6v2M4 13h16m-9 0v2h2v-2"/></svg><span>기록 <b id="count">0</b></span></button>
+        <button class="small" data-act="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M8.5 13.5a6 6 0 1 1 7 0c-.6.5-.9 1.2-.9 2h-5.2c0-.8-.3-1.5-.9-2Z"/></svg><span>힌트</span></button>
+        <button class="small save-hud" data-act="records" aria-label="저장·불러오기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11l3 3v14H5zM8 3.5v6h8v-5M8 20.5v-7h8v7"/></svg><span>저장</span></button>
+        <button class="small icon-btn" data-act="menu" aria-label="설정과 메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+      </nav>
+    </header>
+    <div id="quest"><span class="label">나나의 수첩</span><p id="goal">알람을 끄고 집사를 부드럽게 깨우자!</p><div id="local-goals" aria-label="현재 방의 두 문제"></div><div id="progress" aria-label="진행 상황"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+    <div id="notice" role="status"></div>
+    <div id="zone-flash" aria-hidden="true"></div>
+    <button id="prompt" data-act="interact"><kbd>E</kbd><span id="prompt-text">조사</span></button>
+    <p id="pc-help"><kbd>W A S D</kbd> 이동 <i></i> <kbd>드래그 / ← →</kbd> 시점 <i></i> <kbd>Shift</kbd> 달리기</p>
+    <div id="touch">
+      <div id="stick" aria-label="이동 조이스틱"><div id="knob"></div><span>이동</span></div>
+      <div class="touch-right"><button class="touch-act" data-act="interact"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="5.7"/><path d="m14.2 14.2 5 5"/></svg><span>조사</span></button><button class="touch-run" data-act="viewcenter" aria-label="시점을 나나 뒤로 맞추기">시점 맞춤</button></div>
+    </div>
+  </div>
+  <section id="cover">
+    <img class="cover-img" src="./cover.webp" alt="">
+    <div class="cover-scrim"></div>
+    <div class="cover-brand"><img src="./cat.svg" alt=""> 코코와 나나</div>
+    <div class="cover-copy">
+      <span class="label cover-eyebrow">나나의 아침 작전</span>
+      <h1>집사<br><span>출근시키기</span></h1>
+      <p>큰일이야, 집사가 늦잠을 잤어!<br>나나와 함께 알람부터 출근 가방까지 챙겨봐.</p>
+      <div class="btn-row"><button id="play" class="major" data-act="play" disabled>아침 작전 시작</button><button class="alt" data-act="reset" disabled>처음부터</button><button class="alt" data-act="help" disabled>조작법</button></div>
+      <div class="cover-detail"><span>4개 공간 · 8개 퍼즐</span><span>시간 제한 없음</span><span>자동 저장 + 수동 3칸</span></div>
+      <p id="fallback" role="alert" hidden></p>
+    </div>
+    <span class="cover-mark" aria-hidden="true">알람 · 커피 · 양말 · 출근 가방</span>
+  </section>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+</div>
+<script>
+(function(){
+ if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};
+ var root=document.getElementById('game'), msg=document.getElementById('fallback'), ready=false;
+ function size(){var h=window.innerHeight||document.documentElement.clientHeight;if(h>0)document.documentElement.style.setProperty('--cafe-height',h+'px');}
+ function showError(message){if(ready)return;msg.hidden=false;msg.textContent=message;}
+ window.cafeLoadError=function(){showError('게임 파일을 불러오지 못했어. 잠시 후 다시 열어 줘.');};
+ window.addEventListener('error',function(e){if(e.message)showError('게임 실행 준비 중 오류가 발생했어. 페이지를 다시 열어 줘.');});
+ window.addEventListener('unhandledrejection',function(){showError('게임 실행 준비 중 오류가 발생했어. 페이지를 다시 열어 줘.');});
+ document.addEventListener('cafe-ready',function(){ready=true;msg.hidden=true;});
+ window.addEventListener('resize',size);window.addEventListener('orientationchange',size);
+ window.addEventListener('pageshow',size);
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',size);
+ size();
+ setTimeout(function(){if(!ready)showError('게임이 아직 준비되지 않았어. 연결 상태를 확인하고 다시 열어 줘.');},10000);
+})();
+</script>
+<noscript><p style="position:fixed;bottom:12px;left:12px;right:12px;z-index:100;background:#fff;color:#222;padding:12px">게임을 실행하려면 JavaScript가 필요해.</p></noscript>
+<script src="./game.js?v=20261221-morning1" defer onerror="cafeLoadError()"></script>
+</body>
+</html>
