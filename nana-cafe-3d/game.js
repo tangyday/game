@@ -1777,7 +1777,9 @@ function updateLabels(){
  for(let i=0;i<world.objects.length;i++){
   const o=world.objects[i],el=marks[i],d=Math.hypot(o.x-s.x,o.z-s.z);
   if(s.won||o.room!==locate(s.z)||!visible(o)||d>6||(isGate(o.id)&&d>4)||rayNear(s.x,s.z,o.x,o.z,.01,isGate(o.id)?.66:.84)!==null){el.hidden=true;continue}
-  tmp.set(o.x,o.labelY??o.y+.25,o.z).project(cam);
+  // Slightly lift every non-board badge; preserve the approved board heights.
+  const labelY=(o.labelY??o.y+.25)+(o.labelBoard?0:.12);
+  tmp.set(o.x,labelY,o.z).project(cam);
   if(tmp.z<=-1||tmp.z>=1||Math.abs(tmp.x)>.92||tmp.y>(o.labelBoard?.86:.77)||tmp.y<-.68){el.hidden=true;continue}
   el.hidden=false;
   let left=(tmp.x+1)*.5*viewport.clientWidth,top=(1-tmp.y)*.5*viewport.clientHeight;
