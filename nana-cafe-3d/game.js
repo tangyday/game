@@ -226,9 +226,10 @@ function makeHero(H,variant="nana") {
  if(variant==='nana'){
   sphere(head,0,-.111,.257,.213,.143,.098,'e5bd97',0,0,0,16);
   round(body,0,.137,.212,.294,.239,.048,'739f8b');
-  // Single smooth apron skirt with one centered light-sage pocket.
-  round(body,0,-.005,.203,.434,.175,.06,'739f8b');
-  round(body,0,-.026,.243,.179,.088,.025,'a4cdb1');
+  // Move the skirt and its single pocket slightly forward so the pale
+  // torso cannot poke through the green apron in the gap above the pocket.
+  round(body,0,-.005,.219,.434,.175,.06,'739f8b');
+  round(body,0,-.026,.259,.179,.088,.025,'a4cdb1');
   round(body,-.068,.19,.244,.102,.040,.012,'fff0ca');
  }
  // Set facial details in front of the raised cream muzzle, not inside it.
