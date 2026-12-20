@@ -177,7 +177,7 @@ function makeHero(H,variant="nana") {
   cut(e,p,0,0,0,.88,.89,.184,black,0,0,0,.036);
   cut(e,p,i*.031,.032,.104,.54,.55,.013,'bd6574',0,0,0,.014);
   sphere(e,-i*.03,-.01,-.06,.143,.093,.079,black);
-  if(i===1&&variant==='nana'){torus(e,.144,.067,.018,.057,.014,gold,0,.49,.31,12);bead(e,.146,.014,.028,.028,gold);}
+  // Nana's ears are left natural, without the old ring or bead accessory.
   ears.push(e);
   const eye=obj(head,.171*i,.006,.293);eye.rotation.y=.34*i;
   sphere(eye,0,0,.001,.084,.109,.039,iris,0,0,0,15);
