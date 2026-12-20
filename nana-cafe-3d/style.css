@@ -293,8 +293,8 @@ blockquote{margin:.65rem 0;padding:.8rem .95rem;border-left:3px solid #e6c38b;ba
 @media (max-height:510px) and (orientation:landscape){.cover-copy h1{font-size:3rem}}
 
 /* Café storybook theme. Original responsive controls and hit targets remain in place. */
-@font-face{font-family:CafeTitle;src:url("./fonts/NanaTitle.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:CafeBody;src:url("./fonts/NanaBody.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:CafeTitle;src:url("./fonts/NanaTitle.woff?v=20261220-glyph6") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:CafeBody;src:url("./fonts/NanaBody.woff?v=20261220-glyph6") format("woff");font-style:normal;font-weight:400;font-display:swap}
 :root{
  color-scheme:light;
  font-family:CafeBody,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
