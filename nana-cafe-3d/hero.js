@@ -64,9 +64,15 @@ export function makeHero(H,variant="nana") {
  const legs=[],arms=[],hands=[],ears=[],eyes=[],tail=[],tails=[];
  sphere(body,0,.085,0,.252,.341,.216,clothes,0,0,0,16);
  cone(body,0,.044,0,.252,.221,.205,clothes,16);
- cone(body,0,-.054,0,.251,.248,.031,'583c3c',16);
- round(body,0,-.049,.246,.089,.07,.025,gold);
- for(let j=0;j<2;j++)bead(body,0,.07+j*.064,.232,.023,gold);
+ if(variant!=='nana'){
+  cone(body,0,-.054,0,.251,.248,.031,'583c3c',16);
+  round(body,0,-.049,.246,.089,.07,.025,gold);
+  for(let j=0;j<2;j++)bead(body,0,.07+j*.064,.232,.023,gold);
+ }else{
+  // Keep the apron bib button, but remove the waist belt, buckle and
+  // lower button so the skirt has no extra decorations.
+  bead(body,0,.134,.232,.023,gold);
+ }
  sphere(head,0,0,0,.43,.354,.341,black,0,0,0,22);
  cut(head,[[-.1,0],[.08,-.035],[.13,.12],[-.035,.055]],-.02,.313,-.026,.73,.58,.075,black,0,0,-.17,.02);
  const earShape=[[-.21,-.085],[-.16,.27],[-.118,.33],[-.06,.30],[.18,.04],[.16,-.07]];
@@ -134,8 +140,9 @@ export function makeHero(H,variant="nana") {
  if(variant==='nana'){
   sphere(head,0,-.111,.257,.213,.143,.098,'e5bd97',0,0,0,16);
   round(body,0,.137,.212,.294,.239,.048,'739f8b');
+  // Single smooth apron skirt with one centered light-sage pocket.
   round(body,0,-.005,.203,.434,.175,.06,'739f8b');
-  round(body,.048,-.009,.241,.173,.100,.023,'85b49a');
+  round(body,0,-.020,.243,.205,.108,.025,'a4cdb1');
   round(body,-.068,.19,.244,.102,.040,.012,'fff0ca');
  }
  // Set facial details in front of the raised cream muzzle, not inside it.
