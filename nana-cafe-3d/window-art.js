@@ -11,11 +11,12 @@ export const windowSeatSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0
 <path d="M140 112q11-48 38-65-4 52-39 90zm200 0q-11-48-38-65 4 52 39 90z" fill="#e5a7bc"/>
 <ellipse cx="242" cy="219" rx="94" ry="24" fill="#719abb"/>
 <rect x="159" y="197" width="161" height="27" rx="13" fill="#9dc5e8"/>
-<path d="M197 197q-27-3-31-29-1-14 8-16 8-1 10 11 2 13 17 18" fill="none" stroke="#a1a0ab" stroke-width="13" stroke-linecap="round"/>
-<path d="M167 158q1-5 5-6" stroke="#fffaf2" stroke-width="11" stroke-linecap="round"/>
+<path d="M204 194C181 207 153 206 143 186c-5-10-4-21 1-29 4-6 11-5 13 1 1 5-2 11 0 19 4 12 20 15 36 8z" fill="#a5a1a5" stroke="#9c8291" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M143 186c-5-10-4-21 1-29 4-6 11-5 13 1 1 5-2 11 0 19-5 2-10 5-14 9z" fill="#fffaf2"/>
 <ellipse cx="240" cy="184" rx="48" ry="28" fill="#fff7ee" stroke="#9c8291" stroke-width="3"/>
 <path d="M198 143l2-30 29 15q11-3 22 0l29-15 2 30c6 25-10 38-42 38s-48-13-42-38z" fill="#fffaf2" stroke="#9c8291" stroke-width="4" stroke-linejoin="round"/>
 <path d="M204 121l14 10-13 6zm72 0-14 10 13 6z" fill="#efb6b9"/>
+<path d="M225 133c-4-3-2-8 2-9 5-1 8 2 7 6-1 3-3 6-4 7-2-1-4-2-5-4zm20-3c-1-4 2-7 6-6 5 1 7 5 4 9-2 2-4 3-5 4-2-2-4-5-5-7z" fill="#aaa4a3"/>
 <g fill="#497395"><ellipse cx="223" cy="151" rx="5.5" ry="6.5"/><ellipse cx="257" cy="151" rx="5.5" ry="6.5"/></g>
 <g fill="white"><circle cx="221" cy="149" r="1.6"/><circle cx="255" cy="149" r="1.6"/></g>
 <path d="M235 159q5-4 10 0l-5 4z" fill="#ce7581"/>

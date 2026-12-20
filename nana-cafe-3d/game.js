@@ -39,11 +39,12 @@ const windowSeatSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 
 <path d="M140 112q11-48 38-65-4 52-39 90zm200 0q-11-48-38-65 4 52 39 90z" fill="#e5a7bc"/>
 <ellipse cx="242" cy="219" rx="94" ry="24" fill="#719abb"/>
 <rect x="159" y="197" width="161" height="27" rx="13" fill="#9dc5e8"/>
-<path d="M197 197q-27-3-31-29-1-14 8-16 8-1 10 11 2 13 17 18" fill="none" stroke="#a1a0ab" stroke-width="13" stroke-linecap="round"/>
-<path d="M167 158q1-5 5-6" stroke="#fffaf2" stroke-width="11" stroke-linecap="round"/>
+<path d="M204 194C181 207 153 206 143 186c-5-10-4-21 1-29 4-6 11-5 13 1 1 5-2 11 0 19 4 12 20 15 36 8z" fill="#a5a1a5" stroke="#9c8291" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M143 186c-5-10-4-21 1-29 4-6 11-5 13 1 1 5-2 11 0 19-5 2-10 5-14 9z" fill="#fffaf2"/>
 <ellipse cx="240" cy="184" rx="48" ry="28" fill="#fff7ee" stroke="#9c8291" stroke-width="3"/>
 <path d="M198 143l2-30 29 15q11-3 22 0l29-15 2 30c6 25-10 38-42 38s-48-13-42-38z" fill="#fffaf2" stroke="#9c8291" stroke-width="4" stroke-linejoin="round"/>
 <path d="M204 121l14 10-13 6zm72 0-14 10 13 6z" fill="#efb6b9"/>
+<path d="M225 133c-4-3-2-8 2-9 5-1 8 2 7 6-1 3-3 6-4 7-2-1-4-2-5-4zm20-3c-1-4 2-7 6-6 5 1 7 5 4 9-2 2-4 3-5 4-2-2-4-5-5-7z" fill="#aaa4a3"/>
 <g fill="#497395"><ellipse cx="223" cy="151" rx="5.5" ry="6.5"/><ellipse cx="257" cy="151" rx="5.5" ry="6.5"/></g>
 <g fill="white"><circle cx="221" cy="149" r="1.6"/><circle cx="255" cy="149" r="1.6"/></g>
 <path d="M235 159q5-4 10 0l-5 4z" fill="#ce7581"/>
@@ -186,6 +187,33 @@ function makeHero(H,variant="nana") {
  }
  if(variant!=='coco'){
   for(const k of [-1,0,1])sphere(head,k*.086,.211+Math.abs(k)*.02,.258,.021,.071,.013,ink,-.32,k*.3,-k*.36);
+ }else{
+  // Coco's two soft grey forehead markings, shaped directly on the head surface.
+  // Build shallow curved patches (not free-standing spheres) so they follow the fur.
+  for(const k of [-1,1]){
+   const centerX=k*.081,centerY=.250+(k===1?.003:0),angle=k*.20;
+   const p=[],n=[],indices=[],segments=28,rings=5;
+   function point(x,y){
+    const z=.341*Math.sqrt(Math.max(0,1-(x/.43)**2-(y/.354)**2));
+    const norm=v(x/(.43*.43),y/(.354*.354),z/(.341*.341)).normalize();
+    p.push(x+norm.x*.004,y+norm.y*.004,z+norm.z*.004);n.push(norm.x,norm.y,norm.z);
+   }
+   point(centerX,centerY);
+   for(let ring=1;ring<=rings;ring++)for(let j=0;j<segments;j++){
+    const a=j*PI*2/segments,rad=ring/rings;
+    const xx=cos(a)*.044*(.82+.18*sin(a))*(1+.05*cos(3*a)),yy=sin(a)*.053;
+    point(centerX+rad*(xx*cos(angle)-yy*sin(angle)),centerY+rad*(xx*sin(angle)+yy*cos(angle)));
+   }
+   for(let j=0;j<segments;j++)indices.push(0,1+j,1+(j+1)%segments);
+   for(let ring=1;ring<rings;ring++)for(let j=0;j<segments;j++){
+    const a=1+(ring-1)*segments+j,b=1+(ring-1)*segments+(j+1)%segments,c=a+segments,d=b+segments;
+    indices.push(a,c,b,b,c,d);
+   }
+   const patch=new H.BufferGeometry();
+   patch.setAttribute('position',new H.Float32BufferAttribute(p,3));
+   patch.setAttribute('normal',new H.Float32BufferAttribute(n,3));patch.setIndex(indices);
+   geo(head,patch,'aaa4a3');patch.dispose();
+  }
  }
  if(variant==='tux'||variant==='coco')sphere(head,0,-.096,.265,.223,.153,.104,'f8eee3',0,0,0,16);
  if(variant==='nana'){
@@ -1230,10 +1258,12 @@ function buildWorld(T){
   prop('seatmap',3.15,-8.20,1.54,1,g=>{consoleTable(g,'sage');labelsGrid(g,'seating','오늘의 좌석',['1　창가 · 파란 쿠션','2　책장 · 초록 쿠션','3　중앙 · 분홍 쿠션']);},{w:1.5});
   table(-3.21,-12.59,'blue');chair(-3.21,-13.53,'blue',0);chair(-3.21,-11.58,'blue',PI);
   prop('coco',-3.20,-13.45,1.26,1,g=>guest('coco',g),{collide:false,w:.7,depth:.69});
+  objects.at(-1).labelAvoid={x:-3.20,z:-13.45};
   prop('p2',3.16,-11.21,1.32,1,g=>{stand(g,'seatcode','좌석 번호표');activeLamp(2,g)});
   prop('p3',3.16,-14.18,1.37,1,g=>{stand(g,'guide','안내 순서표');paper(g,'자리 안내');activeLamp(3,g)});
   table(-2.85,-15.32,'rose');chair(-3.68,-15.32,'rose',PI/2);
-  table(3.75,-15.78,'sage',0,false);
+  // Keep the corner plant and table clear of each other, and preserve the central aisle.
+  table(2.72,-15.78,'sage',0,false);
   // Guest orders: physical characters, menu numbers and the queue bell.
   prop('guestorders',-3.22,-19.24,1.23,2,g=>{desk(g);paper(g,'새 주문표',-.29,.93,.11);paper(g,'주문 메모',.31,.95,.08);sign('guests','새 주문표',0,1.25,-.17,.96,.23,0,g);});
   prop('guestmenu',3.24,-19.35,1.58,2,g=>{consoleTable(g,'sage',1.4);labelsGrid(g,'menu2','메뉴 번호표',['1　딸기 / 따뜻한 라떼','2　초코 / 아이스티','3　머핀 / 녹차']);},{w:1.48});
@@ -1249,15 +1279,20 @@ function buildWorld(T){
   prop('p7',3.22,-34.85,1.38,3,g=>{stand(g,'delivery','배달 동선');paper(g,'창가석 안내');activeLamp(7,g)});
   prop('exit',-.55,-37.18,1.15,3,g=>{
     cyl('oakDark',0,.456,0,.184,.90,.184,g);cyl('bronze',0,.079,0,.53,.146,.50,g);cyl('warmOak',0,.913,0,1.33,.11,1.33,g);
-    sign('table1','1번 · 코코',0,1.17,-.10,.93,.225,0,g);
+    // Place the physical seat plaque on the front edge, beneath the tabletop.
+    box('oakDark',0,.856,.655,.87,.205,.09,0,g);
+    sign('table1','1번 · 코코',0,.856,.704,.85,.19,0,g);
   },{d:1.3,w:1.3});
+  objects.at(-1).labelAvoid={x:-.54,z:-38.25};
   chair(-.54,-38.25,'blue',0);guest('coco',group(-.54,0,-38.25));
   const serving=group(-.55,.97,-37.16);cake(serving,-.28,0,.08,0,1);cup(serving,.27,0,.07,'cup','coffee',.94);serving.visible=false;
   // An illustrated window-seat icon replaces the old English sign.
   pictureTexture('cocoWindowPicture',windowSeatImage,(c,w,h)=>{
     c.fillStyle='#f7e5ef';c.fillRect(0,0,w,h);
     c.fillStyle='#94beda';c.beginPath();c.ellipse(240,181,89,33,0,0,TAU);c.fill();
+    c.fillStyle='#a5a1a5';c.beginPath();c.moveTo(214,181);c.bezierCurveTo(178,198,153,188,151,160);c.bezierCurveTo(149,146,161,146,164,155);c.bezierCurveTo(166,173,178,181,208,168);c.fill();
     c.fillStyle='#fff8ef';c.beginPath();c.moveTo(191,157);c.lineTo(191,97);c.lineTo(220,119);c.lineTo(260,119);c.lineTo(289,97);c.lineTo(289,157);c.quadraticCurveTo(240,200,191,157);c.fill();
+    c.fillStyle='#aaa4a3';for(const x of [230,250]){c.beginPath();c.ellipse(x,126,5,8,0,0,TAU);c.fill();}
     c.fillStyle='#6183a4';c.beginPath();c.arc(222,145,6,0,TAU);c.arc(257,145,6,0,TAU);c.fill();
   });
   box('lavender',0,2.68,-38.775,2.15,1.24,.10);
@@ -1648,7 +1683,30 @@ function updateLabels(){
   if(s.won||o.room!==locate(s.z)||!visible(o)||d>6||(isGate(o.id)&&d>4)||rayNear(s.x,s.z,o.x,o.z,.01,isGate(o.id)?.66:.84)!==null){el.hidden=true;continue}
   tmp.set(o.x,o.y+.25,o.z).project(cam);
   if(tmp.z<=-1||tmp.z>=1||Math.abs(tmp.x)>.92||tmp.y>.77||tmp.y<-.68){el.hidden=true;continue}
-  el.hidden=false;el.style.left=((tmp.x+1)*.5*viewport.clientWidth)+'px';el.style.top=((1-tmp.y)*.5*viewport.clientHeight)+'px';
+  el.hidden=false;
+  let left=(tmp.x+1)*.5*viewport.clientWidth,top=(1-tmp.y)*.5*viewport.clientHeight;
+  if(o.labelAvoid){
+   // Move the floating name away from Coco's projected silhouette, without
+   // changing the actual interaction position or its collision footprint.
+   const guest=o.labelAvoid,gap=10,w=el.offsetWidth,h=el.offsetHeight;
+   let x1=Infinity,x2=-Infinity,y1=Infinity,y2=-Infinity;
+   for(const dx of [-.44,.44])for(const dy of [.40,1.72])for(const dz of [-.36,.36]){
+    tmp.set(guest.x+dx,dy,guest.z+dz).project(cam);
+    if(tmp.z<=-1||tmp.z>=1)continue;
+    const x=(tmp.x+1)*.5*viewport.clientWidth,y=(1-tmp.y)*.5*viewport.clientHeight;
+    x1=Math.min(x1,x);x2=Math.max(x2,x);y1=Math.min(y1,y);y2=Math.max(y2,y);
+   }
+   if(Number.isFinite(x1)&&left+w/2>x1-gap&&left-w/2<x2+gap&&top>y1-gap&&top-h<y2+gap){
+    const right=x2+gap+w/2,leftSide=x1-gap-w/2;
+    const options=[
+     [right,top],[leftSide,top],[left,y1-gap],[left,y2+gap+h]
+    ];
+    const fit=options.find(([x,y])=>x-w/2>=6&&x+w/2<=viewport.clientWidth-6&&y-h>=6&&y<=viewport.clientHeight-6);
+    if(!fit){el.hidden=true;continue}
+    [left,top]=fit;
+   }
+  }
+  el.style.left=left+'px';el.style.top=top+'px';
   const j=puzzleId(o.id);el.className='mark'+((j>=0&&s.done[j])||s.found.includes(o.id)?' found':'')+(o===near?' focus':'');
  }
 }

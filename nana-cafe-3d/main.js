@@ -308,7 +308,30 @@ function updateLabels(){
   if(s.won||o.room!==locate(s.z)||!visible(o)||d>6||(isGate(o.id)&&d>4)||rayNear(s.x,s.z,o.x,o.z,.01,isGate(o.id)?.66:.84)!==null){el.hidden=true;continue}
   tmp.set(o.x,o.y+.25,o.z).project(cam);
   if(tmp.z<=-1||tmp.z>=1||Math.abs(tmp.x)>.92||tmp.y>.77||tmp.y<-.68){el.hidden=true;continue}
-  el.hidden=false;el.style.left=((tmp.x+1)*.5*innerWidth)+'px';el.style.top=((1-tmp.y)*.5*innerHeight)+'px';
+  el.hidden=false;
+  let left=(tmp.x+1)*.5*viewport.clientWidth,top=(1-tmp.y)*.5*viewport.clientHeight;
+  if(o.labelAvoid){
+   // Move the floating name away from Coco's projected silhouette, without
+   // changing the actual interaction position or its collision footprint.
+   const guest=o.labelAvoid,gap=10,w=el.offsetWidth,h=el.offsetHeight;
+   let x1=Infinity,x2=-Infinity,y1=Infinity,y2=-Infinity;
+   for(const dx of [-.44,.44])for(const dy of [.40,1.72])for(const dz of [-.36,.36]){
+    tmp.set(guest.x+dx,dy,guest.z+dz).project(cam);
+    if(tmp.z<=-1||tmp.z>=1)continue;
+    const x=(tmp.x+1)*.5*viewport.clientWidth,y=(1-tmp.y)*.5*viewport.clientHeight;
+    x1=Math.min(x1,x);x2=Math.max(x2,x);y1=Math.min(y1,y);y2=Math.max(y2,y);
+   }
+   if(Number.isFinite(x1)&&left+w/2>x1-gap&&left-w/2<x2+gap&&top>y1-gap&&top-h<y2+gap){
+    const right=x2+gap+w/2,leftSide=x1-gap-w/2;
+    const options=[
+     [right,top],[leftSide,top],[left,y1-gap],[left,y2+gap+h]
+    ];
+    const fit=options.find(([x,y])=>x-w/2>=6&&x+w/2<=viewport.clientWidth-6&&y-h>=6&&y<=viewport.clientHeight-6);
+    if(!fit){el.hidden=true;continue}
+    [left,top]=fit;
+   }
+  }
+  el.style.left=left+'px';el.style.top=top+'px';
   const j=puzzleId(o.id);el.className='mark'+((j>=0&&s.done[j])||s.found.includes(o.id)?' found':'')+(o===near?' focus':'');
  }
 }

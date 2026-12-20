@@ -102,6 +102,33 @@ export function makeHero(H,variant="nana") {
  }
  if(variant!=='coco'){
   for(const k of [-1,0,1])sphere(head,k*.086,.211+Math.abs(k)*.02,.258,.021,.071,.013,ink,-.32,k*.3,-k*.36);
+ }else{
+  // Coco's two soft grey forehead markings, shaped directly on the head surface.
+  // Build shallow curved patches (not free-standing spheres) so they follow the fur.
+  for(const k of [-1,1]){
+   const centerX=k*.081,centerY=.250+(k===1?.003:0),angle=k*.20;
+   const p=[],n=[],indices=[],segments=28,rings=5;
+   function point(x,y){
+    const z=.341*Math.sqrt(Math.max(0,1-(x/.43)**2-(y/.354)**2));
+    const norm=v(x/(.43*.43),y/(.354*.354),z/(.341*.341)).normalize();
+    p.push(x+norm.x*.004,y+norm.y*.004,z+norm.z*.004);n.push(norm.x,norm.y,norm.z);
+   }
+   point(centerX,centerY);
+   for(let ring=1;ring<=rings;ring++)for(let j=0;j<segments;j++){
+    const a=j*PI*2/segments,rad=ring/rings;
+    const xx=cos(a)*.044*(.82+.18*sin(a))*(1+.05*cos(3*a)),yy=sin(a)*.053;
+    point(centerX+rad*(xx*cos(angle)-yy*sin(angle)),centerY+rad*(xx*sin(angle)+yy*cos(angle)));
+   }
+   for(let j=0;j<segments;j++)indices.push(0,1+j,1+(j+1)%segments);
+   for(let ring=1;ring<rings;ring++)for(let j=0;j<segments;j++){
+    const a=1+(ring-1)*segments+j,b=1+(ring-1)*segments+(j+1)%segments,c=a+segments,d=b+segments;
+    indices.push(a,c,b,b,c,d);
+   }
+   const patch=new H.BufferGeometry();
+   patch.setAttribute('position',new H.Float32BufferAttribute(p,3));
+   patch.setAttribute('normal',new H.Float32BufferAttribute(n,3));patch.setIndex(indices);
+   geo(head,patch,'aaa4a3');patch.dispose();
+  }
  }
  if(variant==='tux'||variant==='coco')sphere(head,0,-.096,.265,.223,.153,.104,'f8eee3',0,0,0,16);
  if(variant==='nana'){

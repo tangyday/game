@@ -311,10 +311,12 @@ export function buildWorld(T){
   prop('seatmap',3.15,-8.20,1.54,1,g=>{consoleTable(g,'sage');labelsGrid(g,'seating','오늘의 좌석',['1　창가 · 파란 쿠션','2　책장 · 초록 쿠션','3　중앙 · 분홍 쿠션']);},{w:1.5});
   table(-3.21,-12.59,'blue');chair(-3.21,-13.53,'blue',0);chair(-3.21,-11.58,'blue',PI);
   prop('coco',-3.20,-13.45,1.26,1,g=>guest('coco',g),{collide:false,w:.7,depth:.69});
+  objects.at(-1).labelAvoid={x:-3.20,z:-13.45};
   prop('p2',3.16,-11.21,1.32,1,g=>{stand(g,'seatcode','좌석 번호표');activeLamp(2,g)});
   prop('p3',3.16,-14.18,1.37,1,g=>{stand(g,'guide','안내 순서표');paper(g,'자리 안내');activeLamp(3,g)});
   table(-2.85,-15.32,'rose');chair(-3.68,-15.32,'rose',PI/2);
-  table(3.75,-15.78,'sage',0,false);
+  // Keep the corner plant and table clear of each other, and preserve the central aisle.
+  table(2.72,-15.78,'sage',0,false);
   // Guest orders: physical characters, menu numbers and the queue bell.
   prop('guestorders',-3.22,-19.24,1.23,2,g=>{desk(g);paper(g,'새 주문표',-.29,.93,.11);paper(g,'주문 메모',.31,.95,.08);sign('guests','새 주문표',0,1.25,-.17,.96,.23,0,g);});
   prop('guestmenu',3.24,-19.35,1.58,2,g=>{consoleTable(g,'sage',1.4);labelsGrid(g,'menu2','메뉴 번호표',['1　딸기 / 따뜻한 라떼','2　초코 / 아이스티','3　머핀 / 녹차']);},{w:1.48});
@@ -330,15 +332,20 @@ export function buildWorld(T){
   prop('p7',3.22,-34.85,1.38,3,g=>{stand(g,'delivery','배달 동선');paper(g,'창가석 안내');activeLamp(7,g)});
   prop('exit',-.55,-37.18,1.15,3,g=>{
     cyl('oakDark',0,.456,0,.184,.90,.184,g);cyl('bronze',0,.079,0,.53,.146,.50,g);cyl('warmOak',0,.913,0,1.33,.11,1.33,g);
-    sign('table1','1번 · 코코',0,1.17,-.10,.93,.225,0,g);
+    // Place the physical seat plaque on the front edge, beneath the tabletop.
+    box('oakDark',0,.856,.655,.87,.205,.09,0,g);
+    sign('table1','1번 · 코코',0,.856,.704,.85,.19,0,g);
   },{d:1.3,w:1.3});
+  objects.at(-1).labelAvoid={x:-.54,z:-38.25};
   chair(-.54,-38.25,'blue',0);guest('coco',group(-.54,0,-38.25));
   const serving=group(-.55,.97,-37.16);cake(serving,-.28,0,.08,0,1);cup(serving,.27,0,.07,'cup','coffee',.94);serving.visible=false;
   // An illustrated window-seat icon replaces the old English sign.
   pictureTexture('cocoWindowPicture',windowSeatImage,(c,w,h)=>{
     c.fillStyle='#f7e5ef';c.fillRect(0,0,w,h);
     c.fillStyle='#94beda';c.beginPath();c.ellipse(240,181,89,33,0,0,TAU);c.fill();
+    c.fillStyle='#a5a1a5';c.beginPath();c.moveTo(214,181);c.bezierCurveTo(178,198,153,188,151,160);c.bezierCurveTo(149,146,161,146,164,155);c.bezierCurveTo(166,173,178,181,208,168);c.fill();
     c.fillStyle='#fff8ef';c.beginPath();c.moveTo(191,157);c.lineTo(191,97);c.lineTo(220,119);c.lineTo(260,119);c.lineTo(289,97);c.lineTo(289,157);c.quadraticCurveTo(240,200,191,157);c.fill();
+    c.fillStyle='#aaa4a3';for(const x of [230,250]){c.beginPath();c.ellipse(x,126,5,8,0,0,TAU);c.fill();}
     c.fillStyle='#6183a4';c.beginPath();c.arc(222,145,6,0,TAU);c.arc(257,145,6,0,TAU);c.fill();
   });
   box('lavender',0,2.68,-38.775,2.15,1.24,.10);
