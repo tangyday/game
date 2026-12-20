@@ -1385,6 +1385,45 @@ const game=$('#game'),viewport=$('#viewport'),view=$('#view'),hud=$('#hud'),cove
 const records=createRecords();
 let s=normalize(records.readAuto()),storeReady=true,active=false,near=null,engine=null,phase=-1,returnTo=null,task=-1,hintAt=0,actTime=0,lastSave=0,ending=0,endShown=false,hideNotice=0,hideZone=0;
 let audio,radioTimers=[];
+const EXIT_GUARD='__nanaCafeBackGuardV1';
+let exitContext=null,guardPending=false,exitAfterGuard=false;
+function hasBackGuard(state=window.history.state){return !!(state&&state[EXIT_GUARD]===true)}
+// Keep one same-page history entry while playing. A browser/WebView back
+// event can then be handled without immediately losing the game.
+function armBackGuard(){
+ if(guardPending)return;
+ try{
+  if(!hasBackGuard()){
+   const old=window.history.state;
+   const entry=old&&typeof old==='object'&&!Array.isArray(old)?{...old}:{};
+   entry[EXIT_GUARD]=true;
+   window.history.pushState(entry,'',window.location.href);
+  }
+ }catch(err){console.warn('Back confirmation unavailable in this host',err)}
+}
+function releaseBackGuard(leaving=false){
+ if(guardPending){if(leaving)exitAfterGuard=true;return}
+ try{
+  if(hasBackGuard()){
+   // After popping the synthetic entry, the next back exits the game
+   // only when a previous page exists. Otherwise the saved cover remains.
+   exitAfterGuard=leaving&&window.history.length>2;
+   guardPending=true;window.history.back();
+  }else if(leaving&&window.history.length>1){window.history.back()}
+ }catch(err){guardPending=false;exitAfterGuard=false;console.warn('Back navigation unavailable',err)}
+}
+function handleGameBack(e){
+ if(guardPending){
+  const leaving=exitAfterGuard;guardPending=false;exitAfterGuard=false;
+  if(leaving){if(!active)window.history.back();else armBackGuard();return}
+  if(active)armBackGuard();
+  return;
+ }
+ if(!active||hasBackGuard(e.state))return;
+ // Recreate the single guard before showing the prompt, so pressing
+ // back again while the prompt is open cannot close the game.
+ armBackGuard();askExit();
+}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const btn=(label,act,kind='alt',extra='')=>'<button type="button" class="'+kind+'" data-act="'+act+'" '+extra+'>'+label+'</button>';
 const safe=value=>String(value).replace(/[<>&"'\x60]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;','\x60':'&#96;'}[c]));
@@ -1443,12 +1482,41 @@ function open(title,body,{focus='',record=true,keepTask=false}={}){
  dlg.innerHTML='<section class="dlg"><div class="dlghead"><h2 id="dialog-title">'+safe(title)+'</h2><div class="dlgtools">'+shortcut+btn('×','close','xbtn','aria-label="닫기"')+'</div></div>'+body+'</section>';
  (focus&&dlg.querySelector(focus)||dlg.querySelector('.xbtn'))?.focus({preventScroll:true});
 }
-function close(refocus=true){stopSample();task=-1;if(dlg.open)dlg.close();if(refocus)(returnTo?.isConnected?returnTo:active?view:$('#play'))?.focus({preventScroll:true})}
+function close(refocus=true){
+ if(exitContext){cancelExit(refocus);return}
+ stopSample();task=-1;if(dlg.open)dlg.close();if(refocus)(returnTo?.isConnected?returnTo:active?view:$('#play'))?.focus({preventScroll:true});
+}
+function askExit(){
+ if(!active||exitContext)return;
+ stash();
+ // Retain the actual previous dialog nodes and active task, so cancel
+ // brings the player back to the same puzzle/menu and focus state.
+ exitContext={wasOpen:dlg.open,nodes:dlg.open?Array.from(dlg.childNodes):[],task,returnTo,focus:document.activeElement};
+ open('게임을 종료하시겠습니까?',
+  '<p>'+(storeReady?'현재 진행 상황은 자동 저장되며, 다음에 이어서 할 수 있어.':'자동 저장이 불가능한 상태야. 종료하면 현재 진행이 저장되지 않을 수 있어.')+'</p><div class="btn-row">'+
+  btn('취소','close','major')+btn('종료','confirm-exit','alt danger')+'</div>',
+  {record:false,focus:'[data-act="close"].major'});
+}
+function cancelExit(refocus=true){
+ const ctx=exitContext;if(!ctx)return;exitContext=null;
+ if(ctx.wasOpen){
+  dlg.replaceChildren(...ctx.nodes);task=ctx.task;returnTo=ctx.returnTo;
+  if(refocus)(ctx.focus?.isConnected?ctx.focus:dlg.querySelector('.xbtn'))?.focus({preventScroll:true});
+ }else{
+  returnTo=ctx.focus;close(refocus);
+ }
+}
+function confirmExit(){
+ if(!exitContext)return;
+ // Save once more, return to the cover as a safe fallback, then back out
+ // of the web page if the host has a previous navigation entry.
+ exitContext=null;home(false);releaseBackGuard(true);
+}
 function help(){
  open('나나와 카페를 둘러보는 법','<ol class="helpsteps"><li><b>PC</b> · WASD로 이동, 마우스 드래그 또는 ← →로 둘러보기, Shift로 달리기.</li><li><b>휴대폰</b> · 왼쪽 조이스틱으로 이동하고 빈 화면을 끌어 시점을 돌려요.</li><li><b>조사</b> · 가까이 가서 사물이나 이름표를 누르세요. PC는 E, 휴대폰은 조사 버튼도 쓸 수 있어요.</li><li><b>수첩</b> · 한 번 본 단서는 다시 읽을 수 있어요. 자동 저장과 수동 3칸은 별도예요.</li></ol><p>시간 제한이나 오답 벌점은 없어요.</p><div class="btn-row">'+btn('알겠어','close','major')+'</div>');
 }
 function menu(){
- open('카페 메뉴','<p>'+(storeReady?'나나의 위치와 진행이 이 브라우저에 저장돼.':'지금은 이 브라우저에 자동 저장할 수 없어.')+'</p><div class="btn-row">'+btn('계속 탐색','close','major')+btn(s.sound?'소리 끄기':'소리 켜기','sound')+btn('조작법','help')+btn('표지로','home')+btn('처음부터','reset','alt danger')+'</div>');
+ open('카페 메뉴','<p>'+(storeReady?'나나의 위치와 진행이 이 브라우저에 저장돼.':'지금은 이 브라우저에 자동 저장할 수 없어.')+'</p><div class="btn-row">'+btn('계속 탐색','close','major')+btn(s.sound?'소리 끄기':'소리 켜기','sound')+btn('조작법','help') +btn('표지로','home')+btn('게임 종료','ask-exit')+btn('처음부터','reset','alt danger')+'</div>');
 }
 function ended(){
  endShown=true;
@@ -1605,6 +1673,7 @@ function register(){
  });
  document.addEventListener('keyup',e=>K.delete(e.code));
  window.addEventListener('blur',pointerReset);
+ window.addEventListener('popstate',handleGameBack);
  window.addEventListener('pagehide',()=>{if(s.started)stash();pointerReset()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(s.started)stash();pointerReset()}});
  mouseLook.addEventListener('pointerdown',e=>{
@@ -1780,7 +1849,7 @@ function frame(t){
  tmp.set(target.x+Math.sin(yaw)*1.54,target.y-Math.sin(pitch)*1.18,target.z-Math.cos(yaw)*1.54);
  cam.lookAt(tmp);
  cam.updateMatrixWorld();
- if(ending>0){
+ if(ending>0&&!exitContext){
   ending-=d;
   if(ending<=0){ending=0;if(!endShown)ended()}
  }
@@ -1788,23 +1857,24 @@ function frame(t){
  try{renderer.render(world.scene,cam)}catch(err){console.error('3D render failed',err);home();fallback('3D 화면을 표시하지 못했어. 화면을 새로고침하거나 일반 브라우저에서 열어 줘.');}
 }
 async function play(reset=false,replacement=null){
- const b=$('#play');if(b.disabled)return;b.disabled=true;
- if(!engine){try{await mountEngine()}catch(err){console.error('3D engine could not start',err);fallback('이 브라우저에서 3D 화면을 열 수 없었어. Chrome, Edge 또는 Safari에서 다시 열어 줘.');b.disabled=false;return}}
+ const b=$('#play');if(b.disabled)return;b.disabled=true;armBackGuard();
+ if(!engine){try{await mountEngine()}catch(err){console.error('3D engine could not start',err);fallback('이 브라우저에서 3D 화면을 열 수 없었어. Chrome, Edge 또는 Safari에서 다시 열어 줘.');b.disabled=false;if(!active)releaseBackGuard();return}}
  const fresh=reset||(!replacement&&!s.started);
  if(reset){const soundBefore=s.sound;s=start();s.sound=soundBefore}if(replacement)s=normalize(replacement);
  if(blocked(s.x,s.z)){
   const z=roomSpawns[locate(s.z)],p=[{x:0,z},{x:.9,z},{x:-.9,z},{x:0,z:1.75}].find(v=>!blocked(v.x,v.z));
   if(p){s.x=p.x;s.z=p.z}
  }
- s.started=true;active=true;phase=-1;near=null;engine.world.syncProgress(s);
+ s.started=true;active=true;armBackGuard();phase=-1;near=null;engine.world.syncProgress(s);
  yawCam=s.yaw;yawHero=s.yawHero;pitch=s.pitch;speed=0;ending=0;endShown=false;engine.warm=false;stash();
  game.dataset.view='game';game.dataset.near='';game.dataset.position=s.x.toFixed(2)+','+s.z.toFixed(2);cover.hidden=true;hud.hidden=false;$('#quest').hidden=false;$('#pc-help').hidden=false;$('#touch').hidden=false;$('#prompt').hidden=true;$('#fallback').hidden=true;
  close(false);status();view.focus({preventScroll:true});b.disabled=false;
  if(s.won){ending=reduced.matches?.3:3.45;$('#quest').hidden=true;$('#touch').hidden=true;$('#pc-help').hidden=true;sound('win')}
  else if(fresh){announceRoom(0);note('나나의 첫 출근! 메뉴판과 첫 주문표를 살펴봐.');sound('found')}
 }
-function home(){
- stash();active=false;ending=0;clearInput();close(false);near=null;game.dataset.near='';game.dataset.view='cover';hud.hidden=true;cover.hidden=false;$('#play').focus({preventScroll:true});status();
+function home(release=true){
+ stash();exitContext=null;active=false;ending=0;clearInput();close(false);near=null;game.dataset.near='';game.dataset.view='cover';hud.hidden=true;cover.hidden=false;$('#play').focus({preventScroll:true});status();
+ if(release)releaseBackGuard();
 }
 function confirmPuzzle(i){
  const p=puzzles[i];
@@ -1816,6 +1886,8 @@ function confirmPuzzle(i){
 }
 function action(a,v,w,x){
  if(a==='close'){close();return}
+ if(a==='ask-exit'){askExit();return}
+ if(a==='confirm-exit'){confirmExit();return}
  if(a==='play'){play();return}
  if(a==='home'){home();return}
  if(a==='interact'){closest();interact();return}
@@ -1867,7 +1939,7 @@ dlg.addEventListener('input',e=>{
 dlg.addEventListener('keydown',e=>{if(e.target.id==='cafe-code'&&e.key==='Enter'&&task>=0){e.preventDefault();action('verify',String(task));}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)action(...b.dataset.act.split(':'));else if(e.target===dlg)close()});
 dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
-register();status();cover.querySelectorAll('button:disabled').forEach(b=>b.disabled=false);game.dataset.ready='true';document.dispatchEvent(new Event('cafe-ready'));requestAnimationFrame(frame);
+register();if(hasBackGuard())releaseBackGuard();status();cover.querySelectorAll('button:disabled').forEach(b=>b.disabled=false);game.dataset.ready='true';document.dispatchEvent(new Event('cafe-ready'));requestAnimationFrame(frame);
 
 return {};
 })();
