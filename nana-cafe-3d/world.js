@@ -241,10 +241,15 @@ export function buildWorld(T){
     box(col,0,1.03,-.23,.53,.22,.07,0,g);
     block(x,z,.58,.57);
   }
+  // Visually attach each badge to its prop without moving the interaction anchor.
+  const propLabelHeight={order:1.23,p0:1.46,display:1.46,p1:1.35,
+    reservation:1.10,p2:1.22,p3:1.23,guestorders:1.12,p5:1.35,
+    ticket:1.10,p6:1.44,p7:1.23,exit:1.11};
   function prop(id,x,z,y,r,draw,{w=1.17,d=.68,collide=true,depth=.77}={}){
     const idx=Number(id.slice(1)),p=/^p\d$/.test(id)?puzzles[idx]:clues[id];
     anchor(id,p?.label||'코코에게 배달',x,y,z,1.92,r);
     const o=objects.at(-1);o.pickW=w;o.pickD=depth;o.pickY=Math.max(.46,y-.38);o.pickH=Math.max(.8,y*.96);
+    if(Object.hasOwn(propLabelHeight,id))o.labelY=propLabelHeight[id];
     const g=group(x,0,z);g.rotation.y=x>1?-PI/2:x<-1?PI/2:0;
     if(collide)block(x,z,d,w);
     draw(g);return g;
@@ -263,12 +268,14 @@ export function buildWorld(T){
     // Leave the furniture and interactive light; the hovering name replaces its plaque.
     consoleTable(g,'sage',1.24);
   }
-  function labelsGrid(g,id,rows,y=1.57){
-    // The floating label supplies the title. Retain only the useful clue rows.
-    tex('grid_'+id,512,370,(c,w,h)=>{c.fillStyle='#355c50';c.fillRect(0,0,w,h);c.strokeStyle='#e3bc89';c.lineWidth=8;c.strokeRect(12,12,w-24,h-24);c.fillStyle='#fff5db';c.font='600 33px CafeBody, sans-serif';c.textAlign='left';
-      const y0=(h-(rows.length-1)*54)/2+11;
-      rows.forEach((t,i)=>c.fillText(t,49,y0+i*54,w-99));
+  function labelsGrid(g,id,title,rows,y=1.57){
+    tex('grid_'+id,512,370,(c,w,h)=>{c.fillStyle='#355c50';c.fillRect(0,0,w,h);c.strokeStyle='#e3bc89';c.lineWidth=8;c.strokeRect(12,12,w-24,h-24);c.fillStyle='#fff5db';c.font='40px CafeTitle, sans-serif';c.textAlign='center';c.fillText(title,w*.5,69,w-85);c.font='600 33px CafeBody, sans-serif';c.textAlign='left';
+      rows.forEach((t,i)=>c.fillText(t,49,134+i*54,w-99));
     });
+    // Keep the hovering badge above the full board, not over its text.
+    const o=objects.at(-1);
+    o.labelY=y+.68;
+    o.labelBoard={x:o.x+(o.x>1?-.082:.082),y:y+.55,halfDepth:.735};
     box('oakDark',0,y,.028,1.47,1.10,.095,0,g);tile('grid_'+id,0,y,.082,1.41,1.043,0,0,g);
   }
   const npc=[];
@@ -297,7 +304,7 @@ export function buildWorld(T){
     g.userData.noBatch=true;const light=gem('amber',x,y,z,.098,.12,.10,g);const sh=glow(x,y,z+.04,.56,.56,g);indicators[i]={light,sh};
   }
   // Counter: menu, first order, register, cake cabinet and service bell.
-  prop('menu',-3.23,-.19,1.73,0,g=>{consoleTable(g);labelsGrid(g,'menu',['따뜻한 라떼　　5','딸기 케이크　　4','발바닥 초코　　4','블루베리 머핀　4']);},{w:1.49});
+  prop('menu',-3.23,-.19,1.73,0,g=>{consoleTable(g);labelsGrid(g,'menu','오늘의 메뉴판',['따뜻한 라떼　　5','딸기 케이크　　4','발바닥 초코　　4','블루베리 머핀　4']);},{w:1.49});
   prop('order',3.20,.20,1.14,0,g=>{desk(g);paper(g,'첫 주문표');cup(g,-.49,.90,-.12,'cup','tea',.8);});
   prop('p0',3.2,-2.46,1.4,0,g=>{consoleTable(g);box('oakDark',0,1.012,0,.67,.16,.47,0,g);box('dark',0,1.192,-.115,.52,.31,.11,0,g);
     for(let i=0;i<12;i++)box('cream',(i%4-1.5)*.093,1.095,.057+Math.floor(i/4)*.068,.065,.022,.049,0,g);activeLamp(0,g);
@@ -310,7 +317,7 @@ export function buildWorld(T){
   prop('p1',-.1,-4.40,1.23,0,g=>{consoleTable(g,'burg',.97);bell(g);activeLamp(1,g,.33,1.14,.17)},{w:.98,d:.78});
   // Floor seating: three visible cushion colors and the guest relationship.
   prop('reservation',-3.19,-8.06,1.24,1,g=>{desk(g);paper(g,'예약 명단');});
-  prop('seatmap',3.15,-8.20,1.54,1,g=>{consoleTable(g,'sage');labelsGrid(g,'seating',['1　창가 · 파란 쿠션','2　책장 · 초록 쿠션','3　중앙 · 분홍 쿠션']);},{w:1.5});
+  prop('seatmap',3.15,-8.20,1.54,1,g=>{consoleTable(g,'sage');labelsGrid(g,'seating','오늘의 좌석',['1　창가 · 파란 쿠션','2　책장 · 초록 쿠션','3　중앙 · 분홍 쿠션']);},{w:1.5});
   table(-3.21,-12.59,'blue');chair(-3.21,-13.53,'blue',0);chair(-3.21,-11.58,'blue',PI);
   prop('coco',-3.20,-13.45,1.26,1,g=>guest('coco',g),{collide:false,w:.7,depth:.69});
   objects.at(-1).labelAvoid={x:-3.20,z:-13.45};
@@ -332,14 +339,14 @@ export function buildWorld(T){
   // Leave the 안내 데스크 corner open: the plant remains, with no table in front.
   // Guest orders: physical characters, menu numbers and the queue bell.
   prop('guestorders',-3.22,-19.24,1.23,2,g=>{desk(g);paper(g,'새 주문표',-.29,.93,.11);paper(g,'주문 메모',.31,.95,.08);});
-  prop('guestmenu',3.24,-19.35,1.58,2,g=>{consoleTable(g,'sage',1.4);labelsGrid(g,'menu2',['1　딸기 / 따뜻한 라떼','2　초코 / 아이스티','3　머핀 / 녹차']);},{w:1.48});
+  prop('guestmenu',3.24,-19.35,1.58,2,g=>{consoleTable(g,'sage',1.4);labelsGrid(g,'menu2','메뉴 번호표',['1　딸기 / 따뜻한 라떼','2　초코 / 아이스티','3　머핀 / 녹차']);},{w:1.48});
   table(-3.21,-23.22,'rose');chair(-3.21,-24.21,'rose',0);
   prop('p4',-3.24,-24.15,1.26,2,g=>{guest('orange',g);activeLamp(4,g,.41,1.18,.1);},{collide:false,w:.72,depth:.78});
   table(3.15,-23.30,'rose');chair(3.15,-24.26,'rose',0);
   prop('tux',3.16,-24.22,1.26,2,g=>guest('tux',g),{collide:false,w:.75,depth:.69});
   prop('p5',3.15,-26.32,1.25,2,g=>{consoleTable(g,'burg',1.16);bell(g);activeLamp(5,g,.43,1.17,.21)});
   // Pickup and the second physical window table complete the delivery.
-  prop('pickup',-3.26,-30.88,1.53,3,g=>{consoleTable(g,'sage',1.50);labelsGrid(g,'pickup',['1　빨간 원 · 딸기 케이크','2　발바닥 · 초코케이크','3　별 · 블루베리 머핀']);},{w:1.58});
+  prop('pickup',-3.26,-30.88,1.53,3,g=>{consoleTable(g,'sage',1.50);labelsGrid(g,'pickup','픽업대 표시',['1　빨간 원 · 딸기 케이크','2　발바닥 · 초코케이크','3　별 · 블루베리 머핀']);},{w:1.58});
   prop('ticket',3.23,-31.31,1.25,3,g=>{desk(g);paper(g,'코코 주문표');});
   prop('p6',-3.26,-33.46,1.31,3,g=>{consoleTable(g);box('cham',0,.977,.046,.90,.074,.56,0,g);cake(g,-.24,1.014,.06,0,.92);cup(g,.24,1.01,.08,'cup','coffee',.96);activeLamp(6,g,.48,1.3,.12)});
   prop('p7',3.22,-34.85,1.38,3,g=>{stand(g);paper(g,'창가석 안내');activeLamp(7,g)});
