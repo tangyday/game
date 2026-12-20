@@ -315,8 +315,7 @@ export function buildWorld(T){
   prop('p2',3.16,-11.21,1.32,1,g=>{stand(g,'seatcode','좌석 번호표');activeLamp(2,g)});
   prop('p3',3.16,-14.18,1.37,1,g=>{stand(g,'guide','안내 순서표');paper(g,'자리 안내');activeLamp(3,g)});
   table(-2.85,-15.32,'rose');chair(-3.68,-15.32,'rose',PI/2);
-  // Keep the corner plant and table clear of each other, and preserve the central aisle.
-  table(2.72,-15.78,'sage',0,false);
+  // Leave the 안내 데스크 corner open: the plant remains, with no table in front.
   // Guest orders: physical characters, menu numbers and the queue bell.
   prop('guestorders',-3.22,-19.24,1.23,2,g=>{desk(g);paper(g,'새 주문표',-.29,.93,.11);paper(g,'주문 메모',.31,.95,.08);sign('guests','새 주문표',0,1.25,-.17,.96,.23,0,g);});
   prop('guestmenu',3.24,-19.35,1.58,2,g=>{consoleTable(g,'sage',1.4);labelsGrid(g,'menu2','메뉴 번호표',['1　딸기 / 따뜻한 라떼','2　초코 / 아이스티','3　머핀 / 녹차']);},{w:1.48});
@@ -343,7 +342,7 @@ export function buildWorld(T){
   pictureTexture('cocoWindowPicture',windowSeatImage,(c,w,h)=>{
     c.fillStyle='#f7e5ef';c.fillRect(0,0,w,h);
     c.fillStyle='#94beda';c.beginPath();c.ellipse(240,181,89,33,0,0,TAU);c.fill();
-    c.fillStyle='#a5a1a5';c.beginPath();c.moveTo(214,181);c.bezierCurveTo(178,198,153,188,151,160);c.bezierCurveTo(149,146,161,146,164,155);c.bezierCurveTo(166,173,178,181,208,168);c.fill();
+    c.fillStyle='#a5a1a5';c.beginPath();c.moveTo(208,181);c.bezierCurveTo(185,189,168,181,166,163);c.bezierCurveTo(164,150,170,137,176,138);c.bezierCurveTo(184,139,176,149,179,161);c.bezierCurveTo(180,172,191,177,205,170);c.closePath();c.fill();
     c.fillStyle='#fff8ef';c.beginPath();c.moveTo(191,157);c.lineTo(191,97);c.lineTo(220,119);c.lineTo(260,119);c.lineTo(289,97);c.lineTo(289,157);c.quadraticCurveTo(240,200,191,157);c.fill();
     c.fillStyle='#aaa4a3';for(const x of [230,250]){c.beginPath();c.ellipse(x,126,5,8,0,0,TAU);c.fill();}
     c.fillStyle='#6183a4';c.beginPath();c.arc(222,145,6,0,TAU);c.arc(257,145,6,0,TAU);c.fill();

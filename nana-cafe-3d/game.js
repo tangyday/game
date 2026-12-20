@@ -39,8 +39,8 @@ const windowSeatSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 
 <path d="M140 112q11-48 38-65-4 52-39 90zm200 0q-11-48-38-65 4 52 39 90z" fill="#e5a7bc"/>
 <ellipse cx="242" cy="219" rx="94" ry="24" fill="#719abb"/>
 <rect x="159" y="197" width="161" height="27" rx="13" fill="#9dc5e8"/>
-<path d="M204 194C181 207 153 206 143 186c-5-10-4-21 1-29 4-6 11-5 13 1 1 5-2 11 0 19 4 12 20 15 36 8z" fill="#a5a1a5" stroke="#9c8291" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M143 186c-5-10-4-21 1-29 4-6 11-5 13 1 1 5-2 11 0 19-5 2-10 5-14 9z" fill="#fffaf2"/>
+<path d="M204 194C184 202 167 194 164 177c-2-10 0-20 5-27 4-6 11-4 13 2 1 5-4 12-4 20 0 10 9 15 22 10z" fill="#a5a1a5" stroke="#9c8291" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M164 168c0-7 2-13 5-18 4-6 11-4 13 2 1 5-4 12-4 20-4-3-9-4-14-4z" fill="#fffaf2"/>
 <ellipse cx="240" cy="184" rx="48" ry="28" fill="#fff7ee" stroke="#9c8291" stroke-width="3"/>
 <path d="M198 143l2-30 29 15q11-3 22 0l29-15 2 30c6 25-10 38-42 38s-48-13-42-38z" fill="#fffaf2" stroke="#9c8291" stroke-width="4" stroke-linejoin="round"/>
 <path d="M204 121l14 10-13 6zm72 0-14 10 13 6z" fill="#efb6b9"/>
@@ -1262,8 +1262,7 @@ function buildWorld(T){
   prop('p2',3.16,-11.21,1.32,1,g=>{stand(g,'seatcode','좌석 번호표');activeLamp(2,g)});
   prop('p3',3.16,-14.18,1.37,1,g=>{stand(g,'guide','안내 순서표');paper(g,'자리 안내');activeLamp(3,g)});
   table(-2.85,-15.32,'rose');chair(-3.68,-15.32,'rose',PI/2);
-  // Keep the corner plant and table clear of each other, and preserve the central aisle.
-  table(2.72,-15.78,'sage',0,false);
+  // Leave the 안내 데스크 corner open: the plant remains, with no table in front.
   // Guest orders: physical characters, menu numbers and the queue bell.
   prop('guestorders',-3.22,-19.24,1.23,2,g=>{desk(g);paper(g,'새 주문표',-.29,.93,.11);paper(g,'주문 메모',.31,.95,.08);sign('guests','새 주문표',0,1.25,-.17,.96,.23,0,g);});
   prop('guestmenu',3.24,-19.35,1.58,2,g=>{consoleTable(g,'sage',1.4);labelsGrid(g,'menu2','메뉴 번호표',['1　딸기 / 따뜻한 라떼','2　초코 / 아이스티','3　머핀 / 녹차']);},{w:1.48});
@@ -1290,7 +1289,7 @@ function buildWorld(T){
   pictureTexture('cocoWindowPicture',windowSeatImage,(c,w,h)=>{
     c.fillStyle='#f7e5ef';c.fillRect(0,0,w,h);
     c.fillStyle='#94beda';c.beginPath();c.ellipse(240,181,89,33,0,0,TAU);c.fill();
-    c.fillStyle='#a5a1a5';c.beginPath();c.moveTo(214,181);c.bezierCurveTo(178,198,153,188,151,160);c.bezierCurveTo(149,146,161,146,164,155);c.bezierCurveTo(166,173,178,181,208,168);c.fill();
+    c.fillStyle='#a5a1a5';c.beginPath();c.moveTo(208,181);c.bezierCurveTo(185,189,168,181,166,163);c.bezierCurveTo(164,150,170,137,176,138);c.bezierCurveTo(184,139,176,149,179,161);c.bezierCurveTo(180,172,191,177,205,170);c.closePath();c.fill();
     c.fillStyle='#fff8ef';c.beginPath();c.moveTo(191,157);c.lineTo(191,97);c.lineTo(220,119);c.lineTo(260,119);c.lineTo(289,97);c.lineTo(289,157);c.quadraticCurveTo(240,200,191,157);c.fill();
     c.fillStyle='#aaa4a3';for(const x of [230,250]){c.beginPath();c.ellipse(x,126,5,8,0,0,TAU);c.fill();}
     c.fillStyle='#6183a4';c.beginPath();c.arc(222,145,6,0,TAU);c.arc(257,145,6,0,TAU);c.fill();
