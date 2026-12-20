@@ -69,8 +69,9 @@ export function makeHero(H,variant="nana") {
   round(body,0,-.049,.246,.089,.07,.025,gold);
   for(let j=0;j<2;j++)bead(body,0,.07+j*.064,.232,.023,gold);
  }else{
-  // Keep the apron bib button, but remove the waist belt, buckle and
-  // lower button so the skirt has no extra decorations.
+  // Preserve the two bib buttons above the apron skirt, with the lower
+  // button slightly higher than before to leave a clear gap to the pocket.
+  bead(body,0,.082,.236,.023,gold);
   bead(body,0,.134,.232,.023,gold);
  }
  sphere(head,0,0,0,.43,.354,.341,black,0,0,0,22);
@@ -142,7 +143,7 @@ export function makeHero(H,variant="nana") {
   round(body,0,.137,.212,.294,.239,.048,'739f8b');
   // Single smooth apron skirt with one centered light-sage pocket.
   round(body,0,-.005,.203,.434,.175,.06,'739f8b');
-  round(body,0,-.020,.243,.205,.108,.025,'a4cdb1');
+  round(body,0,-.026,.243,.179,.088,.025,'a4cdb1');
   round(body,-.068,.19,.244,.102,.040,.012,'fff0ca');
  }
  // Set facial details in front of the raised cream muzzle, not inside it.
