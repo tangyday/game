@@ -44,8 +44,8 @@ function setRoomHeading(r){
 }
 function announceRoom(r){
  const el=$('#zone-flash');
- el.classList.toggle('picture-zone',r===0);
- if(r===0)el.replaceChildren(counterPicture('counter-zone-art'));else el.textContent=roomNames[r];
+ el.classList.remove('picture-zone');
+ el.textContent=roomNames[r];
  el.classList.add('show');clearTimeout(hideZone);hideZone=setTimeout(()=>el.classList.remove('show'),1500);
 }
 const difficulty=['첫 주문','자리 안내','새 손님 응대','디저트 배달'];
