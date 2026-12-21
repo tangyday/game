@@ -70,13 +70,24 @@ export function makeHero(H,variant="nana",seated=false) {
  const earShape=[[-.21,-.085],[-.16,.27],[-.118,.33],[-.06,.30],[.18,.04],[.16,-.07]];
  for(const i of [-1,1]){
   const leg=obj(actor,i*.126,.352,0),arm=obj(body,i*.244,.235,0),cuff=obj(arm,0,-.165,0);
-  sphere(leg,0,-.104,0,.098,.161,.101,seated?black:ink,0,0,0,11);
-  sphere(leg,0,-.25,.036,.113,.108,.151,black);
-  sphere(leg,0,-.30,.048,.108,.044,.138,seated?black:ink);
-  sphere(arm,0,-.069,0,.104,.15,.105,clothes);
-  sphere(cuff,0,-.119,.016,.095,.127,.103,black);
-  sphere(cuff,i*.04,-.116,.094,.038,.053,.038,seated?black:ink);
-  if(seated)sphere(obj(actor),i*.16,.139,-.035,.139,.143,.183,black,0,0,0,14);
+  if(seated){
+   // The sofa version uses cat anatomy, not the walking rig's human-like arms and feet.
+   const repose=obj(actor), paws='fbf1e6';
+   sphere(repose,i*.178,.127,-.057,.127,.123,.159,black,0,0,0,16);
+   sphere(repose,i*.186,.047,.065,.077,.043,.088,paws,0,0,-i*.07,14);
+   sphere(repose,i*.139,.339,.143,.074,.106,.088,black,-.14,0,-i*.06,16);
+   sphere(repose,i*.116,.233,.192-.012*i,.066,.155,.070,black,-.30,0,-i*.058,16);
+   sphere(repose,i*.108,.117,.230-.012*i,.061,.085,.063,black,-.17,0,0,14);
+   // Cushion top is .710 in world space; the pads are tangent to it, at y=.005 in this rig.
+   sphere(repose,i*.105,.055,.270-.012*i,.082,.050,.102,paws,0,-i*.06,0,16);
+  }else{
+   sphere(leg,0,-.104,0,.098,.161,.101,ink,0,0,0,11);
+   sphere(leg,0,-.25,.036,.113,.108,.151,black);
+   sphere(leg,0,-.30,.048,.108,.044,.138,ink);
+   sphere(arm,0,-.069,0,.104,.15,.105,clothes);
+   sphere(cuff,0,-.119,.016,.095,.127,.103,black);
+   sphere(cuff,i*.04,-.116,.094,.038,.053,.038,ink);
+  }
   legs.push(leg);arms.push(arm);hands.push(cuff);
   sphere(head,i*.251,-.059,.067,.174,.172,.187,black,0,0,0,14);
   const e=obj(head,i*.247,.204,-.029),p=earShape.map(([x,y])=>[-x*i,y]);
@@ -185,12 +196,6 @@ export function makeHero(H,variant="nana",seated=false) {
    body.scale.y=1+.009*air;
    head.position.y=.512;head.rotation.set(.043+.022*air,.084*sin(t*.95),.03*sin(t*1.72));
    shadow.scale.set(.66,.70,1);shadow.position.set(0,.012,.088);shadowMat.opacity=.44;
-   for(let j=0;j<2;j++){
-    const i=j?1:-1,leg=legs[j],arm=arms[j],hand=hands[j];
-    leg.position.set(i*.158,.206,.091);leg.rotation.set(-1.118,i*.091,i*.068);
-    arm.rotation.set(-.17+.014*sin(t*2.3+j),0,-i*.129);arm.scale.y=1.16;
-    hand.rotation.set(.118,0,i*.025);
-   }
    tail[0].position.set(.038,-.105,-.139);
    tail[0].rotation.set(-.13,-.99+.055*sin(t*2.1),0);
    for(let j=1;j<tail.length;j++)tail[j].rotation.set(.015+.043*sin(t*2.45+j*.53),-.125+.032*sin(t*2.07+j*.51),0);
