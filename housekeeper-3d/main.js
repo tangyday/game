@@ -334,7 +334,7 @@ async function mountEngine(){
  game.dataset.renderer=renderer.isCPU?'software':'webgl2';
  renderer.domElement.setAttribute('aria-label','나나의 아침 작전 3D 장면');
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();stash();home();fallback('그래픽 연결이 끊겼어. 이 페이지를 새로고침하면 지금 위치부터 이어서 할 수 있어.')});
- if(document.fonts){await Promise.race([Promise.allSettled([document.fonts.load('24px CafeTitle','집사 출근시키기'),document.fonts.load('18px CafeBody','알람 시계를 살펴봐')]),new Promise(ok=>setTimeout(ok,400))]);}
+ if(document.fonts){await Promise.race([Promise.allSettled([document.fonts.load('24px CafeTitle','집사 출근시키기'),document.fonts.load('18px CafeBody','알람 시계를 살펴봐'),document.fonts.load('24px MorningJua','집 거 늦 깨'),document.fonts.load('18px MorningGowun','집 거 늦 깨')]),new Promise(ok=>setTimeout(ok,1250))]);}
  const w=buildWorld(T), h=makeHero(T), cam=new T.PerspectiveCamera(54,1,.048,75);
  await Promise.race([w.ready,new Promise(ok=>setTimeout(ok,300))]);
  w.scene.add(h.root);

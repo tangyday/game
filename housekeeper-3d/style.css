@@ -454,3 +454,57 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
  #game #cover .cover-copy {padding:2.8rem 0 .8rem}
  #game #cover .cover-copy h1 {font-size:2.5rem}
 }
+
+/* Keep the café typefaces. Supplement only glyphs not in those subsets. */
+@font-face{font-family:MorningJua;src:url("./fonts/MorningJua.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:MorningGowun;src:url("./fonts/MorningGowun.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:MorningEmoji;src:url("./fonts/MorningEmoji.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+:root{
+ --morning-ui:CafeBody,MorningGowun,MorningEmoji,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+ --morning-title:CafeTitle,MorningJua,CafeBody,MorningGowun,MorningEmoji,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+body,#game,#modal,#game button,#modal button,#modal input,#modal select,#modal textarea,#game .cover-mark,#modal .journal-num,#modal .slot-name,#modal .cafe-code{font-family:var(--morning-ui)}
+#game .cover-copy h1,#game .location h2,#game #zone-flash,#modal .dlghead h2,#modal .end-title{font-family:var(--morning-title)}
+#modal .dlghead h2{min-width:0;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+#modal .dlg p,#modal .station-clue,#modal .helpsteps{overflow-wrap:anywhere;line-height:1.5}
+#modal button{overflow-wrap:anywhere;line-height:1.35}
+
+@media(max-width:750px) and (orientation:portrait){
+ #game #cover:not([hidden]){
+   display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;
+   padding:0 0 max(18px,env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;
+   -webkit-overflow-scrolling:touch;
+ }
+ #game #cover .cover-brand{
+   position:static;order:-1;align-self:flex-start;max-width:calc(100% - 28px);
+   margin:max(9px,env(safe-area-inset-top)) 14px 9px;font-size:14px;flex:none;
+ }
+ #game #cover .cover-img{
+   position:static;inset:auto;display:block;width:100%;max-width:540px;height:auto;
+   aspect-ratio:3 / 2;object-fit:contain;object-position:center;z-index:auto;flex:none;
+ }
+ #game #cover .cover-scrim,#game #cover .cover-mark{display:none}
+ #game #cover .cover-copy{
+   width:100%;max-width:460px;min-height:0;padding:14px 16px 0;flex:none;text-align:center;
+ }
+ #game #cover .cover-copy h1{font-size:clamp(1.85rem,8.2vw,3rem);margin:.35rem 0 .45rem;line-height:1.12;letter-spacing:-.04em}
+ #game #cover .cover-copy h1 br{display:none}
+ #game #cover .cover-copy h1 span{display:inline-block;margin-inline-start:.22em}
+ #game #cover .cover-copy p{font-size:.87rem;margin:0 0 .65rem;line-height:1.45}
+ #game #cover .btn-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;max-width:none}
+ #game #cover .btn-row button{font-size:.91rem;min-height:44px;padding:6px}
+ #game #cover #play{grid-column:1 / -1;min-height:46px;font-size:1rem}
+ #game #cover .cover-detail{display:flex;justify-content:center;gap:4px 11px;margin-top:9px;font-size:.73rem}
+ #game #cover .cover-detail span+span:before{display:none}
+}
+@media(max-height:520px) and (orientation:landscape) and (pointer:coarse){
+ #game #cover:not([hidden]){
+   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;
+   padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));overflow:auto;
+ }
+ #game #cover .cover-img{position:static;inset:auto;width:100%;height:auto;max-height:calc(var(--cafe-height,100vh) - 26px);object-fit:contain;object-position:center;z-index:auto;grid-column:2;grid-row:1}
+ #game #cover .cover-copy{min-height:0;grid-column:1;grid-row:1;padding:4px 0}
+ #game #cover .cover-copy h1{font-size:clamp(1.6rem,4vw,2.55rem);line-height:1.1}
+ #game #cover .cover-scrim,#game #cover .cover-mark,#game #cover .cover-brand{display:none}
+}
