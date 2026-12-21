@@ -21,7 +21,7 @@
 <meta name="twitter:image" content="./og-housekeeper.jpg">
 <title>집사 출근시키기 · 3D</title>
 <link rel="icon" href="./cat.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=20261221-cover-glyphs2">
+<link rel="stylesheet" href="./style.css?v=20261221-cover-stack3">
 <style id="cafe-viewport">
   /* Keep the game sized to its own WebView, not the document body. */
   #game {
@@ -106,7 +106,22 @@
 (function(){
  if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};
  var root=document.getElementById('game'), msg=document.getElementById('fallback'), ready=false;
- function size(){var h=window.innerHeight||document.documentElement.clientHeight;if(h>0)document.documentElement.style.setProperty('--cafe-height',h+'px');}
+ function size(){
+   var vv=window.visualViewport, screen=window.screen;
+   var h=window.innerHeight||document.documentElement.clientHeight;
+   if(h>0)document.documentElement.style.setProperty('--cafe-height',h+'px');
+   var w=root.clientWidth||window.innerWidth||document.documentElement.clientWidth;
+   var gh=root.clientHeight||h;
+   var phone=/Android|iPhone|iPod/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints||0)>0;
+   var screenPortrait=screen&&screen.height>screen.width;
+   var visualPortrait=vv&&vv.height>vv.width*1.06;
+   var stacked=w>0&&w<=1100&&(gh>w*1.06||(phone&&(screenPortrait||visualPortrait)));
+   root.classList.toggle('cover-portrait',!!stacked);
+   if(stacked){
+     var art=Math.round(Math.max(150,Math.min(w*.86,gh*.46,Math.max(150,gh-278))));
+     root.style.setProperty('--cover-art-height',art+'px');
+   }
+ }
  function showError(message){if(ready)return;msg.hidden=false;msg.textContent=message;}
  window.cafeLoadError=function(){showError('게임 파일을 불러오지 못했어. 잠시 후 다시 열어 줘.');};
  window.addEventListener('error',function(e){if(e.message)showError('게임 실행 준비 중 오류가 발생했어. 페이지를 다시 열어 줘.');});
@@ -116,6 +131,7 @@
  window.addEventListener('pageshow',size);
  if(window.visualViewport)window.visualViewport.addEventListener('resize',size);
  size();
+ if(window.ResizeObserver)new ResizeObserver(size).observe(root);
  setTimeout(function(){if(!ready)showError('게임이 아직 준비되지 않았어. 연결 상태를 확인하고 다시 열어 줘.');},10000);
 })();
 </script>
