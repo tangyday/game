@@ -137,5 +137,98 @@
 </script>
 <noscript><p style="position:fixed;bottom:12px;left:12px;right:12px;z-index:100;background:#fff;color:#222;padding:12px">게임을 실행하려면 JavaScript가 필요해.</p></noscript>
 <script src="./game.js?v=20261221-coco-full-paws3" defer onerror="cafeLoadError()"></script>
+<script>
+(function(){
+ var game=document.getElementById('game'), modal=document.getElementById('modal');
+ var token='__nanaHousekeeperBackGuardV1', armed=false, popping=false, leaveNext=false, saved=null;
+ function playing(){return game.dataset.view==='game'}
+ function guarded(state){return Boolean(state&&state[token]===true)}
+ function arm(){
+  if(popping||!playing())return;
+  try{
+   if(!guarded(history.state)){
+    var old=history.state, entry=old&&typeof old==='object'&&!Array.isArray(old)?Object.assign({},old):{};
+    entry[token]=true;
+    history.pushState(entry,'',location.href);
+   }
+   armed=true;
+  }catch(err){console.warn('Back confirmation unavailable in this host',err)}
+ }
+ function release(leaving){
+  if(popping)return;
+  try{
+   if(guarded(history.state)){
+    leaveNext=leaving&&history.length>2;
+    popping=true;history.back();
+   }else if(leaving&&history.length>1){history.back()}
+  }catch(err){popping=false;leaveNext=false}
+ }
+ function canSave(){
+  var key='nana.morning.housekeeper.3d.v1.exit-check';
+  try{localStorage.setItem(key,'1');localStorage.removeItem(key);return true}catch(err){return false}
+ }
+ function ask(){
+  if(saved||!playing())return;
+  saved={open:modal.open,nodes:Array.from(modal.childNodes),focus:document.activeElement};
+  if(!modal.open)modal.showModal();
+  modal.dataset.backConfirm='true';
+  var text=canSave()?'현재 진행 상황은 자동 저장되며, 다음에 이어서 할 수 있어.':'자동 저장이 불가능한 상태야. 종료하면 현재 진행이 저장되지 않을 수 있어.';
+  modal.innerHTML='<section class="dlg" role="document"><div class="dlghead"><h2 id="dialog-title">게임을 종료하시겠습니까?</h2><div class="dlgtools"><button type="button" class="xbtn" data-back-answer="cancel" aria-label="닫기">×</button></div></div><p>'+text+'</p><div class="btn-row"><button type="button" class="major" data-back-answer="cancel">취소</button><button type="button" class="alt danger" data-back-answer="leave">종료</button></div></section>';
+  modal.querySelector('.major').focus({preventScroll:true});
+ }
+ function restore(){
+  if(!saved)return;
+  var ctx=saved;saved=null;delete modal.dataset.backConfirm;
+  while(modal.firstChild)modal.removeChild(modal.firstChild);
+  ctx.nodes.forEach(function(node){modal.appendChild(node)});
+  if(!ctx.open&&modal.open)modal.close();
+  if(ctx.focus&&ctx.focus.isConnected)ctx.focus.focus({preventScroll:true});
+ }
+ function answer(leave){
+  restore();
+  if(!leave)return;
+  // Use the game's existing "return to cover" action: this saves the latest position,
+  // clears held movement input and closes a puzzle, without changing other game code.
+  var bridge=document.createElement('button');bridge.type='button';bridge.hidden=true;
+  bridge.setAttribute('data-act','home');game.appendChild(bridge);
+  bridge.click();game.removeChild(bridge);
+  release(true);
+ }
+ modal.addEventListener('click',function(e){
+  if(!saved)return;
+  var button=e.target.closest('[data-back-answer]');
+  if(!button&&e.target!==modal)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  answer(Boolean(button&&button.dataset.backAnswer==='leave'));
+ },true);
+ modal.addEventListener('cancel',function(e){
+  if(!saved)return;
+  e.preventDefault();e.stopImmediatePropagation();answer(false);
+ },true);
+ window.addEventListener('popstate',function(e){
+  if(popping){
+   var leave=leaveNext;popping=false;leaveNext=false;armed=false;
+   if(leave&&!playing()){history.back();return}
+   if(playing())arm();
+   return;
+  }
+  if(guarded(e.state)){
+   if(!playing())release(false);
+   return;
+  }
+  if(!playing())return;
+  armed=false;arm();ask();
+ });
+ function sync(){
+  if(playing())arm();
+  else{
+   if(saved)restore();
+   if(armed&&!popping){armed=false;release(false)}
+  }
+ }
+ new MutationObserver(sync).observe(game,{attributes:true,attributeFilter:['data-view']});
+ window.addEventListener('pageshow',sync);
+})();
+</script>
 </body>
 </html>
