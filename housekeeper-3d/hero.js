@@ -78,16 +78,16 @@ export function makeHero(H,variant="nana",seated=false) {
    // One continuous tapered surface for the upper and lower foreleg.
    // The change in angle at the elbow defines the two sections without round joints.
    const sections=[
-    [.146,.428,.132,.045,.047],
-    [.141,.397,.153,.058,.058],
-    [.134,.353,.174,.063,.059],
-    [.122,.302,.190,.059,.056],
-    [.113,.250,.196,.053,.051],
-    [.109,.228,.203,.051,.050],
-    [.107,.191,.222,.051,.051],
-    [.106,.143,.244,.049,.050],
-    [.105,.090,.254,.047,.049],
-    [.105,.056,.258,.045,.046]
+    [.146,.428,.132,.059,.060],
+    [.144,.397,.153,.076,.074],
+    [.138,.353,.174,.083,.079],
+    [.129,.302,.190,.079,.075],
+    [.121,.250,.196,.074,.071],
+    [.117,.228,.203,.071,.069],
+    [.114,.191,.222,.070,.069],
+    [.113,.143,.244,.068,.067],
+    [.112,.090,.254,.065,.064],
+    [.112,.056,.258,.062,.061]
    ];
    const n=24,verts=[],faces=[];
    for(const [x,y,z,rx,rz] of sections)for(let k=0;k<n;k++){
@@ -103,7 +103,7 @@ export function makeHero(H,variant="nana",seated=false) {
    foreleg.setIndex(faces);foreleg.computeVertexNormals();
    geo(repose,foreleg,black);foreleg.dispose();
    // Keep one soft, distinct paw pad flush with the top of the sofa cushion.
-   sphere(repose,i*.105,.054,.278-.010*i,.077,.049,.090,paws,0,-i*.062,0,20);
+   sphere(repose,i*.112,.054,.277-.010*i,.081,.049,.090,paws,0,-i*.045,0,20);
   }else{
    sphere(leg,0,-.104,0,.098,.161,.101,ink,0,0,0,11);
    sphere(leg,0,-.25,.036,.113,.108,.151,black);
