@@ -1,5 +1,5 @@
 // Nighttail joint rig, with café costumes and Coco/Nana guest palettes.
-export function makeHero(H,variant="nana") {
+export function makeHero(H,variant="nana",seated=false) {
  const root=new H.Group(), actor=new H.Group();root.name=variant;root.add(actor);
  const {PI,sin,cos,abs,max,min}=Math;
  const cap=(x,a,b)=>max(a,min(b,x)),mix=(x,y,k,dt)=>x+(y-x)*(1-Math.exp(-k*dt));
@@ -70,12 +70,13 @@ export function makeHero(H,variant="nana") {
  const earShape=[[-.21,-.085],[-.16,.27],[-.118,.33],[-.06,.30],[.18,.04],[.16,-.07]];
  for(const i of [-1,1]){
   const leg=obj(actor,i*.126,.352,0),arm=obj(body,i*.244,.235,0),cuff=obj(arm,0,-.165,0);
-  sphere(leg,0,-.104,0,.098,.161,.101,ink,0,0,0,11);
+  sphere(leg,0,-.104,0,.098,.161,.101,seated?black:ink,0,0,0,11);
   sphere(leg,0,-.25,.036,.113,.108,.151,black);
-  sphere(leg,0,-.30,.048,.108,.044,.138,ink);
+  sphere(leg,0,-.30,.048,.108,.044,.138,seated?black:ink);
   sphere(arm,0,-.069,0,.104,.15,.105,clothes);
   sphere(cuff,0,-.119,.016,.095,.127,.103,black);
-  sphere(cuff,i*.04,-.116,.094,.038,.053,.038,ink);
+  sphere(cuff,i*.04,-.116,.094,.038,.053,.038,seated?black:ink);
+  if(seated)sphere(obj(actor),i*.16,.139,-.035,.139,.143,.183,black,0,0,0,14);
   legs.push(leg);arms.push(arm);hands.push(cuff);
   sphere(head,i*.251,-.059,.067,.174,.172,.187,black,0,0,0,14);
   const e=obj(head,i*.247,.204,-.029),p=earShape.map(([x,y])=>[-x*i,y]);
@@ -176,6 +177,23 @@ export function makeHero(H,variant="nana") {
   for(let j=0;j<tail.length;j++){
    tail[j].rotation.x=(j===0?-.48:.292)-running*.18+.055*sin(t*4+j*.69)+joy*sin(t*8-j*.4)*.08;
    tail[j].rotation.y=(j===0?-.32:-.073)+.117*sin(t*2.65-j*.39)+.041*cycle*walking;
+  }
+  if(seated){
+   // Tucked hind legs and front paws down on the cushion, with an idle blink and tail flick.
+   actor.position.y=0;actor.rotation.y=0;
+   body.position.set(0,.251,.015);body.rotation.set(.033,.011*sin(t*1.6),0);
+   body.scale.y=1+.009*air;
+   head.position.y=.512;head.rotation.set(.043+.022*air,.084*sin(t*.95),.03*sin(t*1.72));
+   shadow.scale.set(.66,.70,1);shadow.position.set(0,.012,.088);shadowMat.opacity=.44;
+   for(let j=0;j<2;j++){
+    const i=j?1:-1,leg=legs[j],arm=arms[j],hand=hands[j];
+    leg.position.set(i*.158,.206,.091);leg.rotation.set(-1.118,i*.091,i*.068);
+    arm.rotation.set(-.17+.014*sin(t*2.3+j),0,-i*.129);arm.scale.y=1.16;
+    hand.rotation.set(.118,0,i*.025);
+   }
+   tail[0].position.set(.038,-.105,-.139);
+   tail[0].rotation.set(-.13,-.99+.055*sin(t*2.1),0);
+   for(let j=1;j<tail.length;j++)tail[j].rotation.set(.015+.043*sin(t*2.45+j*.53),-.125+.032*sin(t*2.07+j*.51),0);
   }
   tails.forEach((o,j)=>{
    o.rotation.z=.69+(j?-.39:.21)+sin(t*4.3+j*.4)*.16+.2*joy;

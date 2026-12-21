@@ -265,10 +265,10 @@ export function buildWorld(T){
     box('oakDark',0,y,.028,1.47,1.10,.095,0,g);tile('grid_'+id,0,y,.082,1.41,1.043,0,0,g);
   }
   const npc=[];
-  function guest(kind,g){
-    const cat=makeHero(T,kind);cat.root.scale.setScalar(kind==='coco'?.80:.76);
-    group(0,.45,0,g).add(cat.root);g.userData.noBatch=true;
-    const index=npc.length;npc.push([cat,.65+index*.51,kind]);return cat;
+  function guest(kind,g,seat=null){
+    const cat=makeHero(T,kind,!!seat);cat.root.scale.setScalar(kind==='coco'?.80:.76);
+    group(seat?.offsetX??0,seat?.height??.45,seat?.offsetZ??0,g).add(cat.root);g.userData.noBatch=true;
+    const index=npc.length;npc.push([cat,.65+index*.51,kind,seat]);return cat;
   }
   for(let i=0;i<4;i++){
     const r=rooms[i],mid=(r.near+r.far)/2;
@@ -359,10 +359,26 @@ export function buildWorld(T){
   });
   propAt('p1',2.78,-2.38,1.63,0,g=>{indicator(1,g,.47,.70,-.08)},{collide:false,depth:1.49,w:1.02,lift:.30,radius:2.12});
   lamp(3.85,-1.50,'cream');
-  for(const xx of [-.75,.75]){
-    const curtain=group(-4.75,1.86,-1.08+xx*2);
-    for(let j=0;j<5;j++)box('mistBlue',.09+(j%2)*.09,0,(j-2)*.138,.16,1.98,.154,0,curtain);
-    box('cream',.208,-.43,0,.11,.11,.71,0,curtain);
+  // Center the curtain rail over the bedroom's west window, fixed to the wall with brackets.
+  const curtain=group(0,0,-1.37);
+  const railX=-4.65,railY=3.257;
+  rod('warmOak',[railX,railY,-2.20],[railX,railY,2.20],.073,curtain);
+  for(const side of [-1,1]){
+    box('oakDark',-4.92,railY,side*2.04,.085,.19,.13,0,curtain);
+    rod('oakDark',[-4.92,railY,side*2.04],[railX,railY,side*2.04],.068,curtain);
+    ball('cham',railX,railY,side*2.22,.126,.126,.126,curtain);
+    for(let j=0;j<5;j++){
+      const k=j-2, x=railX+.013+(j%2)*.044;
+      const top=side*1.66+k*.148,tie=side*1.76+k*.105,hem=side*1.73+k*.143;
+      // Continuous pleated fabric: an open top, gathered tie and softly flared hem.
+      const material=j%2?'cloudBlue':'mistBlue';
+      const a=[x,3.23,top],b=[x+.06,1.88,tie],c=[x+.021,1.08,hem];
+      rod('bronze',[railX,3.266,top],[x,3.184,top],.045,curtain);
+      rod(material,a,b,.151,curtain);rod(material,[x+.059,1.911,tie],c,.143,curtain);
+      ball(material,x+.02,1.082,hem,.144,.079,.142,curtain);
+    }
+    box('cream',railX+.16,1.89,side*1.76,.09,.103,.51,0,curtain);
+    ball('cham',railX+.213,1.883,side*1.59,.088,.096,.087,curtain);
   }
 
   // The kitchen is tiled in cream with blue cabinets and a countertop coffee set.
@@ -414,7 +430,11 @@ export function buildWorld(T){
     cyl('dial',0,.16,0,.76,.24,.76,g);cyl('mistBlue',0,.292,0,.70,.062,.70,g);
     cyl('mint',0,.338,.10,.105,.03,.105,g);box('dark',0,.167,.361,.24,.10,.076,0,g);
   },{w:.92,d:.86});
-  propAt('coco2',-2.88,-23.54,1.65,2,g=>{const cat=guest('coco',g);cat.root.position.y=.22},{collide:false,lift:.38});
+  // Keep the original inspect position in front of the sofa; seat Coco on the central cushion.
+  propAt('coco2',-2.88,-23.54,1.65,2,g=>{
+    guest('coco',g,{height:.706,offsetX:.54,offsetZ:.05,yaw:Math.PI*1.5-.27});
+  },{collide:false,lift:.38});
+  objects[objects.length-1].labelZ=-24.08;
   propAt('p5',-2.25,-22.96,.72,2,g=>{box('oak',0,.105,-.04,.72,.179,.48,0,g);sock(g,0,.205);indicator(5,g,.47,.36,.2)},{collide:false,lift:.19});
   const low=group(-3.56,0,-19.25);
   box('warmOak',0,.50,0,1.74,.12,.92,0,low);for(const xx of [-.68,.68])for(const zz of [-.33,.33])box('oak',xx,.23,zz,.12,.46,.12,0,low);
@@ -476,7 +496,7 @@ export function buildWorld(T){
       status[0].material=a?M.green:M.red;status[1].material=b?M.green:M.red;
     }
     indicators.forEach(({light,sh},i)=>{light.material=done[i]?M.green:M.amber;sh.material.opacity=(done[i]?.14:.30)*(1+.17*Math.sin(t*2.5+i));});
-    npc.forEach(([cat,d,kind])=>cat.update(dt,{x:0,z:0,yaw:Math.PI,interact:.12+.12*Math.sin(t*d),win:s.won&&kind==='coco'}));
+    npc.forEach(([cat,d,kind,seat])=>cat.update(dt,{x:0,z:0,yaw:seat?.yaw??Math.PI,interact:seat?0:.12+.12*Math.sin(t*d),win:!seat&&s.won&&kind==='coco'}));
     face.rotation.x+=( (s.done?.[1]?-.26:0)-face.rotation.x)*q;
     farewell.visible=Boolean(s.won);
     if(s.won)farewell.position.y=.25+.055*Math.sin(t*2.5);

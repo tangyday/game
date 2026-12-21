@@ -71,7 +71,7 @@ function menu(){
 }
 function ended(){
  endShown=true;
- open('집사 출근 성공!','<span class="tag">오늘의 아침 작전 · 8 / 8</span><p class="end-title">잘 다녀와, 집사!</p><img class="window-illustration" src="./cover.webp" alt="아침 햇살 속 나나와 코코"><p>알람부터 커피, 파란 줄무늬 양말과 출근 가방까지 모두 챙겼어요. 코코와 나나가 현관에서 집사에게 인사했답니다.</p><blockquote>“오늘만큼은 나나가 최고의 집사!”</blockquote><div class="btn-row">'+btn('표지로','home','major')+btn('다시 플레이','reset')+'</div>');
+ open('집사 출근 성공!','<span class="tag">오늘의 아침 작전 · 8 / 8</span><p class="end-title">잘 다녀와, 집사!</p><img class="window-illustration" src="./ending-farewell.webp" alt="현관문 앞에서 나나와 코코가 출근하는 집사를 배웅하는 모습" width="900" height="600"><p>알람부터 커피, 파란 줄무늬 양말과 출근 가방까지 모두 챙겼어요. 코코와 나나가 현관에서 집사에게 인사했답니다.</p><blockquote>“오늘만큼은 나나가 최고의 집사!”</blockquote><div class="btn-row">'+btn('표지로','home','major')+btn('다시 플레이','reset')+'</div>');
 }
 function progressTag(i){return '<span class="tag">업무 '+fmt(Math.floor(i/2)+1)+' · 퍼즐 '+fmt(i+1)+' / 8</span>'}
 function receipts(i){
@@ -301,7 +301,7 @@ function updateLabels(){
   const o=world.objects[i],el=marks[i],d=Math.hypot(o.x-s.x,o.z-s.z);
   if(s.won||o.room!==locate(s.z)||!visible(o)||d>6||(isGate(o.id)&&d>4)||(o.id==='exit'&&!s.done[7])||rayNear(s.x,s.z,o.x,o.z,.01,isGate(o.id)?.66:.84)!==null){el.hidden=true;continue}
   const lift=o.labelLift==null?(isGate(o.id)?.40:.25):o.labelLift;
-  tmp.set(o.x,o.y+lift,o.z).project(cam);
+  tmp.set(o.x,o.y+lift,o.labelZ??o.z).project(cam);
   if(tmp.z<=-1||tmp.z>=1||Math.abs(tmp.x)>.97||tmp.y>.83||tmp.y<-.79){el.hidden=true;continue}
   const j=puzzleId(o.id);
   el.className='mark'+((j>=0&&s.done[j])||s.found.includes(o.id)?' found':'')+(o===near?' focus':'');
