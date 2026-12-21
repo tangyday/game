@@ -75,11 +75,35 @@ export function makeHero(H,variant="nana",seated=false) {
    const repose=obj(actor), paws='fbf1e6';
    sphere(repose,i*.178,.127,-.057,.127,.123,.159,black,0,0,0,16);
    sphere(repose,i*.186,.047,.065,.077,.043,.088,paws,0,0,-i*.07,14);
-   sphere(repose,i*.139,.339,.143,.074,.106,.088,black,-.14,0,-i*.06,16);
-   sphere(repose,i*.116,.233,.192-.012*i,.066,.155,.070,black,-.30,0,-i*.058,16);
-   sphere(repose,i*.108,.117,.230-.012*i,.061,.085,.063,black,-.17,0,0,14);
-   // Cushion top is .710 in world space; the pads are tangent to it, at y=.005 in this rig.
-   sphere(repose,i*.105,.055,.270-.012*i,.082,.050,.102,paws,0,-i*.06,0,16);
+   // One continuous tapered surface for the upper and lower foreleg.
+   // The change in angle at the elbow defines the two sections without round joints.
+   const sections=[
+    [.146,.428,.132,.045,.047],
+    [.141,.397,.153,.058,.058],
+    [.134,.353,.174,.063,.059],
+    [.122,.302,.190,.059,.056],
+    [.113,.250,.196,.053,.051],
+    [.109,.228,.203,.051,.050],
+    [.107,.191,.222,.051,.051],
+    [.106,.143,.244,.049,.050],
+    [.105,.090,.254,.047,.049],
+    [.105,.056,.258,.045,.046]
+   ];
+   const n=24,verts=[],faces=[];
+   for(const [x,y,z,rx,rz] of sections)for(let k=0;k<n;k++){
+    const a=k*2*PI/n;
+    verts.push(i*x+rx*cos(a),y,z-.010*i+rz*sin(a));
+   }
+   for(let row=0;row<sections.length-1;row++)for(let k=0;k<n;k++){
+    const a=row*n+k,b=row*n+(k+1)%n;
+    faces.push(a,b,a+n,b,b+n,a+n);
+   }
+   const foreleg=new H.BufferGeometry();
+   foreleg.setAttribute('position',new H.Float32BufferAttribute(verts,3));
+   foreleg.setIndex(faces);foreleg.computeVertexNormals();
+   geo(repose,foreleg,black);foreleg.dispose();
+   // Keep one soft, distinct paw pad flush with the top of the sofa cushion.
+   sphere(repose,i*.105,.054,.278-.010*i,.077,.049,.090,paws,0,-i*.062,0,20);
   }else{
    sphere(leg,0,-.104,0,.098,.161,.101,ink,0,0,0,11);
    sphere(leg,0,-.25,.036,.113,.108,.151,black);
