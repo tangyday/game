@@ -306,7 +306,7 @@ function updateLabels(){
   const j=puzzleId(o.id);
   el.className='mark'+((j>=0&&s.done[j])||s.found.includes(o.id)?' found':'')+(o===near?' focus':'');
   el.hidden=false;
-  candidates.push({el,o,d,x:(tmp.x+1)*.5*width,y:(1-tmp.y)*.5*height});
+  candidates.push({el,o,d,x:(tmp.x+1)*.5*width,y:(1-tmp.y)*.5*height-4});
  }
  candidates.sort((a,b)=>(a.o===near?-1:b.o===near?1:a.d-b.d));
  for(const c of candidates){
