@@ -7,43 +7,51 @@ const math={clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),angle:(a,b)=>Math.atan2(Mat
 const endingArtPath="./ending-flight.webp";
 const storageKey='nyamplay.santa-coco.v1', guardKey='__nyamSantaCocoExitV1';
 const missions=[
- {title:'트리 장식하기',target:'tree',targetName:'마을 트리',notes:[
-  {id:'board',name:'트리 장식 안내',text:'금빛 별은 가장 높이 달아야 해요. 빨간 리본은 선물 포장에 쓸 거예요.'},
-  {id:'basket',name:'장식 바구니',text:'바구니 안 메모에 종은 눈송이보다 높은 가지에 달라고 적혀 있어요.'}],
-  prompt:'트리에 달 장식을 높은 곳부터 순서대로 골라 주세요.',choices:['눈송이','리본','별','종'],answer:['별','종','눈송이'],
-  nana:'트리 안내판이랑 장식 바구니에 메모가 있대! 둘 다 읽고 트리로 가보자.'},
- {title:'크리스마스 선물 포장',target:'bench',targetName:'포장 작업대',notes:[
-  {id:'order',name:'산타의 주문표',text:'첫 번째 상자에는 추위를 타는 친구의 목도리를 넣어 주세요. 장갑은 다음 배달에 쓸 거예요.'},
-  {id:'rack',name:'완성 선반',text:'두 번째 상자에는 소리가 나는 선물, 세 번째 상자에는 밤하늘에서 빛나는 모양의 선물을 올려 주세요.'}],
-  prompt:'첫 번째부터 세 번째 상자에 넣을 선물을 순서대로 골라 주세요.',choices:['종','별 장식','장갑','목도리'],answer:['목도리','종','별 장식'],
-  nana:'주문표랑 완성 선반의 메모를 살펴보고 작업대에서 선물을 포장해 보자!'},
- {title:'산타의 배달 경로',target:'flag',targetName:'순록 배달 깃발',notes:[
-  {id:'mail',name:'편지 우체통',text:'오늘은 마을 입구에서 출발해요. 얼어붙은 호수는 위험하니 지나가지 마세요.'},
-  {id:'map',name:'배달 지도',text:'눈사람 광장을 먼저 지나야 전망 언덕으로 올라갈 수 있어요.'}],
-  prompt:'순록 깃발을 올리기 전에 산타의 배달 경로를 순서대로 골라 주세요.',choices:['전망 언덕','얼음 호수','눈사람 광장','마을 입구'],answer:['마을 입구','눈사람 광장','전망 언덕'],
-  nana:'우체통에 편지가 왔어. 배달 지도까지 확인한 다음 깃발을 올리자!'},
- {title:'썰매 출발 준비',target:'sleigh',targetName:'산타의 썰매',notes:[
-  {id:'santa',name:'산타 할아버지',text:'무거운 책 상자는 썰매에 가장 먼저 싣자꾸나. 장난감은 다음 썰매로 보낼 거란다.'},
-  {id:'lights',name:'썰매 신호등',text:'신호등 옆 점검표에는 쿠키가 부서지지 않도록 목도리 상자 위에 놓으라고 적혀 있어요.'}],
-  prompt:'썰매에 실을 상자를 아래에서 위로 순서대로 골라 주세요.',choices:['쿠키','장난감','목도리','책'],answer:['책','목도리','쿠키'],
-  nana:'산타 할아버지와 신호등 옆 점검표를 확인하고 썰매에 짐을 실어 보자!'}
+ {notes:[
+  {id:'board',name:'트리 장식 안내',text:'별은 가장 높은 가지에 달아요. 별을 켜는 버튼은 달 모양 버튼보다 오른쪽에 있어요.'},
+  {id:'ornaments',name:'장식 상자',text:'종은 눈송이보다 높은 가지에 달아요. 별 모양 버튼은 하트 모양 버튼보다 왼쪽에 있어요.'}],
+  quizzes:[
+   {id:'basket',name:'장식 바구니',title:'트리 장식 순서',prompt:'높은 가지부터 달 장식을 순서대로 골라 주세요.',choices:['눈송이','리본','별','종'],answer:['별','종','눈송이'],success:'바구니에서 금빛 별을 찾았어요! 이제 트리를 밝혀요.'},
+   {id:'tree',name:'마을 트리',title:'트리 별 켜기',prompt:'별을 밝힐 버튼은 어느 위치에 있을까요?',choices:['왼쪽','오른쪽','가운데'],answer:['가운데'],success:'금빛 별을 달아 광장을 환하게 밝혀요.'}],
+  nana:'트리 안내판과 장식 상자부터 살펴보자!'},
+ {notes:[
+  {id:'order',name:'산타의 주문표',text:'첫 선물은 목도리예요. 포장을 마치면 초록 상자를 선반 가장 왼쪽에 놓아 주세요.'},
+  {id:'ribbon',name:'리본 견본',text:'두 번째는 소리가 나는 선물, 세 번째는 별 모양 선물이에요. 분홍 상자는 크림 상자의 오른쪽에 놓아요.'}],
+  quizzes:[
+   {id:'bench',name:'포장 작업대',title:'크리스마스 선물 포장',prompt:'첫 번째부터 세 번째 상자에 넣을 선물을 순서대로 골라 주세요.',choices:['종','별 장식','장갑','목도리'],answer:['목도리','종','별 장식'],success:'세 선물의 포장이 끝났어요! 완성 선반에 정리해 주세요.'},
+   {id:'rack',name:'완성 선반',title:'선물 선반 정리',prompt:'왼쪽부터 오른쪽으로 놓을 선물 상자 색을 순서대로 골라 주세요.',choices:['크림','파랑','분홍','초록'],answer:['초록','크림','분홍'],success:'선물 세 개가 선반에 준비됐어요. 눈꽃 우체국으로 가요.'}],
+  nana:'주문표와 리본 견본을 확인하고 선물을 준비하자!'},
+ {notes:[
+  {id:'mail',name:'편지 우체통',text:'마을 입구부터 출발해요. 호수로 가는 길은 얼어붙었어요. 눈송이 편지 두 통과 종 편지 세 통이 도착했어요.'},
+  {id:'snowletter',name:'눈사람의 편지',text:'눈사람 광장을 지나 전망 언덕에 들러 주세요. 별 편지는 한 통 더 도착했어요.'}],
+  quizzes:[
+   {id:'map',name:'배달 지도',title:'산타의 배달 경로',prompt:'산타가 방문할 배달 장소를 순서대로 골라 주세요.',choices:['전망 언덕','얼음 호수','눈사람 광장','마을 입구'],answer:['마을 입구','눈사람 광장','전망 언덕'],success:'배달 지도에 길이 표시됐어요. 순록 깃발을 올릴 준비를 해요.'},
+   {id:'flag',name:'순록 배달 깃발',title:'우체국 편지 수',prompt:'오늘 도착한 편지는 모두 몇 통일까요?',choices:['5통','7통','8통','6통'],answer:['6통'],success:'순록 깃발이 펄럭여요. 이제 썰매 언덕으로 가요.'}],
+  nana:'우체통과 눈사람의 편지를 모두 읽고 배달 지도를 완성해 보자!'},
+ {notes:[
+  {id:'santa',name:'산타 할아버지',text:'왼쪽 준비등을 먼저 켜자꾸나. 무거운 책 상자는 썰매에 가장 먼저 실어야 해.'},
+  {id:'checklist',name:'썰매 점검표',text:'오른쪽 불을 가운데 불보다 먼저 켜세요. 쿠키 상자는 목도리 상자 위에 안전하게 놓아요.'}],
+  quizzes:[
+   {id:'lights',name:'썰매 신호등',title:'출발 신호 켜기',prompt:'준비등을 켤 순서대로 골라 주세요.',choices:['가운데','오른쪽','왼쪽'],answer:['왼쪽','오른쪽','가운데'],success:'준비등이 밝아졌어요! 썰매에 짐을 실러 가요.'},
+   {id:'sleigh',name:'산타의 썰매',title:'썰매 출발 준비',prompt:'썰매에 실을 상자를 아래에서 위로 순서대로 골라 주세요.',choices:['쿠키','장난감','목도리','책'],answer:['책','목도리','쿠키'],success:'썰매길이 환하게 밝혀졌어요!'}],
+  nana:'산타 할아버지와 썰매 점검표를 확인하고 출발을 준비하자!'}
 ];
 let state=blank(), foundSave=false, storageOK=true, active=false, loading=false, flight=0;
 // Keep the original eight visual milestones for the existing 3D animations.
-// Two milestones now complete together when a zone's single quiz is solved.
-function blank(){return {zone:0,pos:[0,4.2],done:Array(8).fill(false),clues:Array(8).fill(false),version:2}}
+// Each milestone corresponds to one quiz and its visual change.
+function blank(){return {zone:0,pos:[0,4.2],done:Array(8).fill(false),clues:Array(8).fill(false),version:3}}
 function completed(j){return state.done[j*2+1]}
 function clueCount(j){return state.clues.slice(j*2,j*2+2).filter(Boolean).length}
-function goalFor(j){return clueCount(j)<2?'반짝이는 단서 두 개를 찾아요.':missions[j].targetName+'에서 퀴즈를 풀어요.'}
+function goalFor(j){return clueCount(j)<2?'반짝이는 단서 두 개를 찾아요.':missions[j].quizzes[state.done[j*2]?1:0].name+'에서 퀴즈를 풀어요.'}
 try{
  const data=JSON.parse(localStorage.getItem(storageKey)||'null');
  const valid=data&&Array.isArray(data.done)&&data.done.length===8&&data.done.every(x=>typeof x==='boolean')&&data.done.every((x,i)=>!x||!i||data.done[i-1])&&Array.isArray(data.clues)&&[4,8].includes(data.clues.length)&&data.clues.every(x=>typeof x==='boolean')&&Number.isInteger(data.zone)&&data.zone>=0&&data.zone<4&&data.done.slice(0,data.zone*2).every(Boolean)&&Array.isArray(data.pos)&&data.pos.length===2&&data.pos.every(n=>Number.isFinite(n)&&Math.abs(n)<=8);
  if(valid){
-  if(data.clues.length===4){
+  if(data.version!==3){
+   // Old locations remain completed; updated notes must be found in unfinished locations.
    data.clues=missions.flatMap((_,j)=>[data.done[j*2+1],data.done[j*2+1]]);
-   for(let j=0;j<4;j++)if(!data.done[j*2+1])data.done[j*2]=false;
   }
-  data.version=2;state=data;foundSave=true;
+  data.version=3;state=data;foundSave=true;
  }
 }catch(_){storageOK=false}
 function save(){
@@ -104,51 +112,51 @@ function jot(j,k){
  state.clues[n]=true;save();refreshHud();
  open(note.name,'<p>'+esc(note.text)+'</p><p class="clue-saved">'+(isNew?'수첩에 단서를 기록했어요!':'이미 수첩에 기록한 단서예요.')+' <strong>'+clueCount(j)+' / 2</strong></p>',[['확인',closeDialog,'primary']]);
 }
-function finishZone(j){
- if(completed(j))return;
+function finishQuiz(j,k){
+ const i=j*2+k,q=missions[j].quizzes[k];
+ if(state.done[i])return;
  const now=performance.now();
- state.done[j*2]=state.done[j*2+1]=true;
- if(j===0)pendingLights=1;
- if(j===3){lightStarts.set(6,now);lightStarts.set(7,now);}
+ state.done[i]=true;
+ if(i===1||i===6)pendingLights=i;
+ if(i===7)lightStarts.set(7,now);
  save();refreshHud();
- if(j===3){
+ if(i===7){
   hideModal();
   if(!lowMotion())flight=now;
-  toast('썰매길이 환하게 밝혀졌어요!');
+  toast(q.success);
   clearTimeout(endingTimer);
   endingTimer=setTimeout(()=>{if(active&&state.zone===3&&state.done[7]&&!dialogKind)ending();flight=0;endingTimer=0;},lowMotion()?260:2350);
   return;
  }
- if(j===0){
-  open('트리 장식 완료!','<p>금빛 별을 달아 광장을 환하게 밝혀요.</p>',[['별 달기',closeDialog,'primary']],'light-reveal');
- }else{
-  say(missions[j].title+' 완료!',j===1?'선물 세 개가 선반에 준비됐어요. 눈꽃 우체국으로 가요.':'순록 깃발이 펄럭여요. 이제 썰매 언덕으로 가요.');
- }
+ if(i===1||i===6){
+  open(q.title+' 완료!','<p>'+esc(q.success)+'</p>',[[i===1?'별 달기':'준비등 켜기',closeDialog,'primary']],'light-reveal');
+ }else say(q.title+' 완료!',q.success);
 }
-function missionQuiz(j){
- const m=missions[j];
- if(completed(j)){if(j===3)ending();else say(m.title,'이미 마친 임무예요.');return}
+function missionQuiz(j,k){
+ const q=missions[j].quizzes[k],i=j*2+k;
+ if(state.done[i]){if(i===7)ending();else say(q.title,'이미 마친 임무예요.');return}
  if(clueCount(j)<2){
-  say(m.title,'아직 단서가 부족해요. 반짝이는 사물을 두 곳 모두 조사해 주세요. ('+clueCount(j)+' / 2)');
+  say(q.title,'아직 단서가 부족해요. 반짝이는 사물을 두 곳 모두 조사해 주세요. ('+clueCount(j)+' / 2)');
   return;
  }
- const selected=[];
- open(m.title,'<p class="quiz-question">'+esc(m.prompt)+'</p><div class="slots" aria-label="고른 순서"></div><div class="choices mission-choices"></div><p class="feedback" role="status"></p>',[
+ if(k&&!state.done[j*2]){say(q.title,missions[j].quizzes[0].name+'의 임무부터 해결해 주세요.');return}
+ const selected=[],multiple=q.answer.length>1;
+ open(q.title,'<p class="quiz-question">'+esc(q.prompt)+'</p>'+(multiple?'<div class="slots" aria-label="고른 순서"></div>':'')+'<div class="choices mission-choices'+(multiple?'':q.choices.length===3?' single-quiz single-three':' single-quiz')+'"></div><p class="feedback" role="status"></p>',[
   ['다시 고르기',()=>{selected.length=0;msg.textContent='';draw()}],
   ['확인',()=>{
-   if(selected.length!==m.answer.length){msg.textContent='세 칸을 모두 채워 주세요.';return}
-   if(selected.every((x,i)=>x===m.answer[i]))finishZone(j);
-   else{selected.length=0;draw();msg.textContent='순서가 조금 달라요. 필요하면 코코의 수첩을 다시 확인해 보세요.'}
+   if(selected.length!==q.answer.length){msg.textContent=multiple?'세 칸을 모두 채워 주세요.':'정답을 하나 골라 주세요.';return}
+   if(selected.every((x,i)=>x===q.answer[i]))finishQuiz(j,k);
+   else{selected.length=0;draw();msg.textContent='아직 맞지 않아요. 필요하면 코코의 수첩을 다시 확인해 보세요.'}
   },'primary']
  ]);
  const slots=modal.querySelector('.slots'),wrap=modal.querySelector('.choices'),msg=modal.querySelector('.feedback');
  function draw(){
-  slots.replaceChildren(...m.answer.map((_,i)=>{const el=document.createElement('span');el.className='slot';el.textContent=selected[i]||String(i+1);return el}));
+  if(slots)slots.replaceChildren(...q.answer.map((_,i)=>{const el=document.createElement('span');el.className='slot';el.textContent=selected[i]||String(i+1);return el}));
   [...wrap.children].forEach(b=>b.setAttribute('aria-pressed',String(selected.includes(b.textContent))));
  }
- for(const label of m.choices){
+ for(const label of q.choices){
   const b=document.createElement('button');b.textContent=label;b.onclick=()=>{
-   const k=selected.indexOf(label);if(k>=0)selected.splice(k,1);else if(selected.length<m.answer.length)selected.push(label);
+   const k=selected.indexOf(label);if(!multiple){selected.length=0;selected.push(label)}else if(k>=0)selected.splice(k,1);else if(selected.length<q.answer.length)selected.push(label);
    msg.textContent='';draw();
   };wrap.append(b);
  }
@@ -164,7 +172,7 @@ function act(id){
  if(id==='back'){sceneTo(j-1);return}
  const k=m.notes.findIndex(n=>n.id===id);
  if(k>=0){jot(j,k);return}
- if(id===m.target)missionQuiz(j);
+ const quiz=m.quizzes.findIndex(q=>q.id===id);if(quiz>=0)missionQuiz(j,quiz);
 }
 function ending(){
  open('메리 크리스마스, 산타 도우미!', '<img class="end-art" src="'+endingArtPath+'" width="1200" height="675" decoding="async" alt="산타와 코코, 나나가 함께 탄 썰매가 눈 내리는 마을 위를 날아요"><p>“코코, 나나, 첫 번째 선물은 우리 같이 배달하자꾸나!”</p><p>두 고양이가 올라타자, 썰매는 눈 덮인 지붕 너머로 훌쩍 떠올랐어요. 코코와 나나는 오로라 아래 반짝이는 마을에 손을 흔들었답니다.</p>',[
@@ -211,15 +219,16 @@ function setWorld(idx,pos){
  cameraPose(true);refreshHud();measureHud();
 }
 function refreshHud(){
- const j=state.zone,m=missions[j],number=missions.filter((_,i)=>completed(i)).length;
+ const j=state.zone,m=missions[j],number=state.done.filter(Boolean).length;
  $('#chapter').textContent='산타마을 · '+String(j+1).padStart(2,'0')+' / 04';
  $('#zone-name').textContent=zones[j];
- $('#progress').textContent='코코의 수첩 · 임무 '+number+' / 4 · 단서 '+clueCount(j)+' / 2';
+ $('#progress').textContent='코코의 수첩 · 임무 '+number+' / 8 · 단서 '+clueCount(j)+' / 2';
  $('#goal').textContent=!completed(j)?goalFor(j):j===3?'선물 배달 준비 완료! 마을을 더 둘러봐도 좋아요.':zones[j+1]+'으로 이동해요.';
  for(const obj of markerInfo){
   const id=obj.item.id,k=m.notes.findIndex(n=>n.id===id);
-  const done=k>=0?state.clues[j*2+k]:id===m.target&&completed(j);
-  const sparkle=k>=0?!done:id===m.target?!done&&clueCount(j)===2:id==='next'&&completed(j);
+  const quiz=m.quizzes.findIndex(q=>q.id===id);
+  const done=k>=0?state.clues[j*2+k]:quiz>=0&&state.done[j*2+quiz];
+  const sparkle=k>=0?!done:quiz>=0?!done&&clueCount(j)===2&&(!quiz||state.done[j*2]):id==='next'&&completed(j);
   obj.done=done;obj.sparkle=sparkle;
   obj.button.classList.toggle('done',!!done);
  }
@@ -287,7 +296,7 @@ async function start(reset=false){
   save();$('#boot-status').textContent='';
   if(state.done[7])ending();
   else if(!state.clues.some(Boolean)&&!state.done.some(Boolean)){
-   say('산타마을에 온 코코','눈 내리는 크리스마스 이브, 산타의 썰매가 아직 마을에 서 있어요. 반짝이는 사물을 찾아 단서를 두 개 모으면, 임무를 해결할 수 있어요. 코코와 함께 마을을 둘러볼까요?',[['마을 둘러보기',closeDialog,'primary']]);
+   say('산타마을에 온 코코','눈 내리는 크리스마스 이브, 산타의 썰매가 아직 마을에 서 있어요. 반짝이는 사물을 찾아 단서를 두 개 모으면, 퀴즈 두 개를 풀 수 있어요. 코코와 함께 마을을 둘러볼까요?',[['마을 둘러보기',closeDialog,'primary']]);
   }
  }catch(e){
   active=false;playfield.hidden=true;cover.hidden=false;console.error(e);
@@ -386,7 +395,7 @@ function move(dt){
 }
 function labels(){
  if(!world||!wWidth||!wHeight)return;
- const p=world.c.root.position;let d0=Infinity;near=null;
+ const p=world.c.root.position;let d0=Infinity;near=null;const glimmers=[];
  for(const {item,button,sparkle} of markerInfo){
   const distance=Math.hypot(item.x-p.x,item.z-p.z);
   if(distance<item.range&&distance<d0){near=item;d0=distance;}
@@ -400,7 +409,12 @@ function labels(){
   const ok=(visible&&(close||sparkle))||edge;
   button.hidden=!ok;
   if(ok){
-   const x=edge?math.clamp(px,23,wWidth-23):px,y=edge?math.clamp(py,hudBottom+22,wHeight-138):py;
+   const x=edge?math.clamp(px,23,wWidth-23):px;let y=edge?math.clamp(py,hudBottom+22,wHeight-138):py;
+   if(!close||edge){
+    // Keep the two small discovery glimmers individually tappable.
+    for(const g of glimmers)if(Math.abs(x-g.x)<32&&Math.abs(y-g.y)<36)y=g.y+36<=wHeight-138?g.y+36:g.y-36;
+    glimmers.push({x,y});
+   }
    button.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%)';
    button.classList.toggle('ready',distance<=item.range);
    button.classList.toggle('sparkle',!close||edge);
@@ -466,10 +480,10 @@ function help(){
 }
 $('#help').onclick=help;
 $('#journal').onclick=()=>{
- const j=state.zone,m=missions[j],number=missions.filter((_,i)=>completed(i)).length;
- const lines=missions.map((o,i)=>'<li>'+(completed(i)?'✓ ':'○ ')+esc(o.title)+'</li>').join('');
+ const j=state.zone,m=missions[j],number=state.done.filter(Boolean).length;
+ const lines=m.quizzes.map((q,k)=>'<li>'+(state.done[j*2+k]?'✓ ':'○ ')+esc(q.title)+'</li>').join('');
  const hints=m.notes.map((n,k)=>'<li><strong>'+esc(n.name)+'</strong><br>'+ (state.clues[j*2+k]?esc(n.text):'아직 발견하지 못한 단서예요.')+'</li>').join('');
- open('코코의 수첩','<div class="journal-copy"><p><strong>'+esc(zones[j])+' · 단서 '+clueCount(j)+' / 2</strong></p><ul class="note-list">'+hints+'</ul><p>장소 둘러보기</p><div class="choices spot-links"></div><p>임무 '+number+' / 4</p><ul class="note-list">'+lines+'</ul></div>',[['닫기',closeDialog,'primary']]);
+ open('코코의 수첩','<div class="journal-copy"><p><strong>'+esc(zones[j])+' · 단서 '+clueCount(j)+' / 2</strong></p><ul class="note-list">'+hints+'</ul><p>장소 둘러보기</p><div class="choices spot-links"></div><p>임무 '+number+' / 8</p><ul class="note-list">'+lines+'</ul></div>',[['닫기',closeDialog,'primary']]);
  const links=modal.querySelector('.spot-links');
  for(const item of world.items){
   const b=document.createElement('button');b.textContent=item.label;
