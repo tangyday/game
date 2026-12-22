@@ -84,3 +84,23 @@
  #cover .cover-detail{margin-top:10px}
  #cover .cover-mark{display:none}
 }
+
+/* Compact answer cards for the visual/logic checkpoints. */
+.quiz-question{font-size:1.05rem;font-weight:700;color:#385449}
+.stacked-quiz{display:grid;grid-template-columns:1fr}
+.stacked-quiz button{min-height:45px;text-align:left;padding-inline:14px;word-break:keep-all}
+.stacked-quiz button[aria-pressed="true"]{color:#34573f;background:#e4efdf;outline:2px solid #789b7c;outline-offset:-2px}
+#game[data-zone="1"] .zone,#game[data-zone="1"] #objective{border-color:#c6aa86}
+#game[data-zone="2"] .zone,#game[data-zone="2"] #objective{border-color:#91babc}
+#game[data-zone="3"] .zone,#game[data-zone="3"] #objective{border-color:#a5a9d1}
+#game[data-zone="1"] .marker.ready{background:#faedd9;border-color:#b59673}
+#game[data-zone="2"] .marker.ready{background:#e0f2ee;border-color:#6e9f9c}
+#game[data-zone="3"] .marker.ready{background:#eeeafa;border-color:#9087be}
+@media(min-width:761px) and (min-height:491px){
+ #cover .cover-img{left:clamp(24px,5.8vw,125px);width:100%;object-position:10% center}
+ #cover .cover-scrim{background:linear-gradient(90deg,#f0f6ea 0%,#f0f6eafc 23%,#f0f6eabe 35%,#f0f6ea43 47%,#f0f6ea00 62%)}
+ #cover .cover-copy{padding-left:clamp(36px,5.5vw,92px)}
+}
+@media(min-width:761px) and (min-height:491px) and (max-aspect-ratio:29/20){
+ #cover .cover-img{left:clamp(10px,2.4vw,29px);object-position:37% center}
+}

@@ -5,14 +5,20 @@ import {softwareRenderer} from './soft3d.js';
 const $=s=>document.querySelector(s), game=$('#game'), cover=$('#cover'), playfield=$('#playfield'), space=$('#viewport'), marks=$('#markers'), modal=$('#modal'), knob=$('#knob'), stick=$('#stick');
 const math={clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),angle:(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b))};
 const storageKey='nyamplay.santa-coco.v1', guardKey='__nyamSantaCocoExitV1';
-const titles=['장식 순서 맞추기','트리에 별 달기','선물 포장하기','완성 선반에 선물 놓기','배달 지도에 경로 표시하기','배달 깃발 올리기','출발 신호 켜기','산타의 썰매 출발시키기'];
-const goals=['안내판을 읽고 장식 바구니를 열어요.','별 장식을 트리 꼭대기에 달아요.','산타의 주문표를 보고 선물을 포장해요.','포장한 선물 세 개를 완성 선반에 올려요.','우체통 속 편지를 읽고 배달 지도를 완성해요.','배달 깃발을 올려 출발 준비를 알려요.','산타에게 순서를 듣고 썰매 신호등을 켜요.','나나와 함께 산타의 썰매를 배웅해요.'];
+const titles=['장식 순서 맞추기','트리 별 받침 고르기','선물 포장하기','선물 선반 순서 맞추기','배달 지도에 경로 표시하기','우체국 편지 수 맞히기','출발 신호 켜기','썰매 짐 배치하기'];
+const goals=['안내판을 읽고 장식 바구니를 열어요.','받침 단서를 보고 트리에 별을 달아요.','산타의 주문표를 보고 선물을 포장해요.','포장한 선물을 단서에 맞게 선반에 놓아요.','우체통 속 편지를 읽고 배달 지도를 완성해요.','편지 수를 확인하고 순록 깃발을 올려요.','산타에게 순서를 듣고 썰매 신호등을 켜요.','썰매 짐을 안전하게 싣고 산타를 배웅해요.'];
 const clues=[
  ['장식 안내','가장 높은 곳에는 별, 가지 끝에는 종, 아래에는 눈송이. 높은 곳부터 차례로 골라주세요.'],
  ['산타의 주문표','추위를 잘 타는 첫 번째 친구에게는 목도리, 소리를 좋아하는 두 번째 친구에게는 종, 밤하늘을 좋아하는 세 번째 친구에게는 별 장식.'],
- ['배달 편지','마을 입구에서 출발해서, 눈사람이 있는 광장을 지나, 마지막으로 별이 잘 보이는 전망 언덕에 들러 주세요.'],
+ ['배달 편지','마을 입구에서 출발해서, 눈사람이 있는 광장을 지나, 마지막으로 별이 잘 보이는 전망 언덕에 들러 주세요. 우체국에는 눈송이 편지 2통, 종 편지 3통, 별 편지 1통이 왔어요.'],
  ['산타의 신호','썰매 안전 점검은 왼쪽 불 먼저, 오른쪽 불 다음, 가운데 불은 맨 마지막이란다.']
 ];
+const secondQuizzes={
+ 1:{question:'별 장치를 켜는 단추는 어디에 있을까요?',note:'별의 단추는 종보다 위, 눈송이보다 아래예요.',choices:['맨 위','가운데','맨 아래'],answer:1,hint:'종과 눈송이 사이에 있는 단추를 골라요.'},
+ 3:{question:'왼쪽에서 오른쪽으로 선물을 어떻게 놓을까요?',note:'초록 상자는 왼쪽 끝에, 분홍 상자는 크림 상자의 오른쪽에 놓아요.',choices:['초록 · 크림 · 분홍','크림 · 초록 · 분홍','초록 · 분홍 · 크림'],answer:0,hint:'왼쪽을 초록으로 채우고, 크림 바로 뒤에 분홍을 놓아 보세요.'},
+ 5:{question:'순록 깃발을 올리려면 오늘 도착한 편지가 모두 몇 통인지 맞혀야 해요.',note:'배달 편지에 적힌 눈송이, 종, 별 편지의 수를 모두 더해 보세요.',choices:['5통','7통','6통'],answer:2,hint:'눈송이 2통, 종 3통, 별 1통을 더해요.'},
+ 7:{question:'아래에서 위로 어떤 순서로 짐을 쌓아야 할까요?',note:'무거운 책 상자는 맨 아래에, 잘 부서지는 쿠키는 맨 위에 실어요. 가운데는 목도리 상자예요.',choices:['목도리 · 책 · 쿠키','책 · 목도리 · 쿠키','책 · 쿠키 · 목도리'],answer:1,hint:'책으로 받치고 쿠키에는 다른 짐을 얹지 않아요.'}
+};
 let state=blank(), foundSave=false, storageOK=true, active=false, loading=false, flight=0;
 function blank(){return {zone:0,pos:[0,4.2],done:Array(8).fill(false),clues:Array(4).fill(false)}}
 try{
@@ -68,7 +74,7 @@ function jot(i){state.clues[i]=true;save();say(...clues[i]);}
 function finish(i){
  state.done[i]=true;save();refreshHud();
  if(i===7){hideModal();flight=performance.now();toast('메리 크리스마스!');setTimeout(()=>{if(active&&state.zone===3)ending();flight=0;},1100);return}
- const lines=['금빛 별 장식을 찾았어요. 이제 트리로 가볼까요?','광장이 환해졌어요. 다음은 선물 공방이에요.','선물 세 개를 모두 포장했어요. 완성 선반에 올려 주세요.','배달할 선물이 준비됐어요. 눈꽃 우체국으로 가요.','산타의 배달 경로를 찾았어요. 깃발을 올려 알려 주세요.','깃발이 펄럭여요. 이제 썰매 언덕으로 가요.','신호등에 불이 켜졌어요. 썰매로 가서 산타를 배웅해요.'];
+ const lines=['금빛 별 장식을 찾았어요. 이제 트리로 가볼까요?','광장이 환해졌어요. 다음은 선물 공방이에요.','선물 세 개를 모두 포장했어요. 완성 선반에 올려 주세요.','배달할 선물이 준비됐어요. 눈꽃 우체국으로 가요.','산타의 배달 경로를 찾았어요. 깃발을 올려 알려 주세요.','순록 깃발이 펄럭여요. 이제 썰매 언덕으로 가요.','신호등에 불이 켜졌어요. 썰매로 가서 산타를 배웅해요.'];
  say(titles[i]+' 완료!',lines[i]);
 }
 function puzzle(i,choices,solution,desc,clueIndex){
@@ -96,10 +102,29 @@ function puzzle(i,choices,solution,desc,clueIndex){
  }
  draw();
 }
-function step(i,title,label,text){
- if(state.done[i]){say(title,i===7?'산타가 이미 별빛 길을 따라 출발했어요.': '이미 마친 임무예요.');return}
- if(!state.done[i-1]){say(title,goals[i-1]);return}
- say(title,text,[[label,()=>finish(i),'primary'],['나중에',closeDialog]]);
+function checkpointQuiz(i){
+ const q=secondQuizzes[i];
+ if(state.done[i]){say(titles[i],'이미 마친 퀴즈예요.');return}
+ if(!state.done[i-1]){say(titles[i],goals[i-1]);return}
+ let selected=-1;
+ open(titles[i],'<p class="quiz-question">'+esc(q.question)+'</p><div class="clue">'+esc(q.note)+'</div><div class="choices stacked-quiz" aria-label="정답 보기"></div><p class="feedback" role="status"></p>',[
+  ['단서 보기',()=>{msg.textContent=q.hint;}],
+  ['확인',()=>{
+    if(selected<0){msg.textContent='먼저 정답이라고 생각하는 보기를 골라 주세요.';return}
+    if(selected===q.answer){finish(i);return}
+    msg.textContent='아직 맞지 않아요. 단서를 다시 보고 다른 답을 골라 보세요.';
+  },'primary']
+ ]);
+ const wrap=modal.querySelector('.stacked-quiz'),msg=modal.querySelector('.feedback');
+ for(const [index,label] of q.choices.entries()){
+  const b=document.createElement('button');
+  b.textContent=label;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{
+   selected=index;[...wrap.children].forEach((el,n)=>el.setAttribute('aria-pressed',String(index===n)));
+   msg.textContent='';
+  };
+  wrap.append(b);
+ }
 }
 function act(id){
  const j=state.zone;
@@ -120,24 +145,24 @@ function act(id){
  if(j===0){
   if(id==='board')jot(0);
   if(id==='basket')puzzle(0,['눈송이','별','종'],['별','종','눈송이'],'안내판처럼 높은 곳에 다는 장식부터 골라 주세요.',0);
-  if(id==='tree')step(1,'마을 트리','별 달기','바구니에서 찾은 금빛 별을 트리 꼭대기에 달아 볼까요?');
+  if(id==='tree')checkpointQuiz(1);
  }
  if(j===1){
   if(id==='order')jot(1);
   if(id==='bench')puzzle(2,['종','별 장식','목도리'],['목도리','종','별 장식'],'산타의 주문표를 보고, 첫 번째부터 선물 상자에 담아 주세요.',1);
-  if(id==='rack')step(3,'완성 선반','선물 놓기','포장한 선물 상자 세 개를 산타가 가져갈 수 있게 선반에 올려 주세요.');
+  if(id==='rack')checkpointQuiz(3);
  }
  if(j===2){
   if(id==='mail')jot(2);
   if(id==='map')puzzle(4,['눈사람 광장','전망 언덕','마을 입구'],['마을 입구','눈사람 광장','전망 언덕'],'편지에 적힌 배달 순서대로 지도의 장소를 골라 주세요.',2);
-  if(id==='flag')step(5,'우체국 배달 깃발','깃발 올리기','배달 길을 모두 표시했어요. 이제 산타가 볼 수 있게 깃발을 올려 주세요.');
+  if(id==='flag')checkpointQuiz(5);
  }
  if(j===3){
   if(id==='santa')jot(3);
   if(id==='lights')puzzle(6,['가운데','오른쪽','왼쪽'],['왼쪽','오른쪽','가운데'],'산타가 알려 준 순서대로 신호등 스위치를 눌러 주세요.',3);
   if(id==='sleigh'){
    if(state.done[7])ending();
-   else step(7,'산타의 썰매','썰매 배웅하기','썰매에 선물이 잔뜩 실렸어요. 나나와 함께 산타에게 손을 흔들어요!');
+   else checkpointQuiz(7);
   }
  }
 }
@@ -158,6 +183,7 @@ function hit(x,z){return Math.abs(x)>7.75||z<-6.55||z>6.11||world.obstacles.some
 function setWorld(idx,pos){
  if(!worlds.has(idx))worlds.set(idx,makeWorld(idx));
  world=worlds.get(idx);
+ game.dataset.zone=String(idx);
  const p=world.c.root.position;
  p.set(pos[0],0,pos[1]);if(hit(p.x,p.z))p.set(0,0,4.2);
  world.c.root.rotation.y=.15;
@@ -239,7 +265,8 @@ function cameraPose(force=false){
  if(force)bodyPan=pan;else bodyPan+=math.angle(pan,bodyPan)*.155;
  const a=bodyPan;
  cameraPoint.set(p.x+Math.sin(a)*dist,dist*.85,p.z+Math.cos(a)*dist);
- cameraAim.set(p.x-Math.sin(a)*1.28,1.57,p.z-Math.cos(a)*1.28);
+ const focusHeight=[1.65,1.60,1.64,2.88][state.zone];
+ cameraAim.set(p.x-Math.sin(a)*1.28,focusHeight,p.z-Math.cos(a)*1.28);
  if(force)camera.position.copy(cameraPoint);else camera.position.lerp(cameraPoint,.23);
  camera.lookAt(cameraAim);camera.updateMatrixWorld();
 }

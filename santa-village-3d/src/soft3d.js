@@ -22,11 +22,7 @@ export async function softwareRenderer(T){
   const scale=Math.min(1,790/Math.max(w,h),Math.sqrt(245000/(w*h)));
   width=domElement.width=Math.max(2,Math.round(w*scale));
   height=domElement.height=Math.max(2,Math.round(h*scale));
-  defColor=new Uint32Array(width*height);
-  for(let y=0;y<height;y++){
-   const p=y/height, col=(255<<24)|((135-p*12)<<16)|((104-p*13)<<8)|(83-p*12);
-   defColor.fill(col,y*width,(y+1)*width);
-  }
+  defColor=new Uint32Array(width*height);activeSky=null;
   screen=new ImageData(new Uint8ClampedArray(mem,pix,width*height*4),width,height);
   depth=new Float32Array(mem,zbuf,width*height);
   wasm.resize(width,height,pix,zbuf,work,texture);f=0;
@@ -136,8 +132,20 @@ export async function softwareRenderer(T){
  function matrices(o){
   let a=instCache.get(o);if(!a){a=[];for(let i=0;i<o.count;i++){o.getMatrixAt(i,temporary);a.push(temporary.clone())}instCache.set(o,a)}return a;
  }
+ let activeSky=null;
+ function updateSky(scene){
+  const sky=scene.userData.sky||['#536887','#7b99b0'];
+  if(activeSky===sky)return;activeSky=sky;
+  const a=parseInt(sky[0].slice(1),16),b=parseInt(sky[1].slice(1),16);
+  for(let y=0;y<height;y++){
+   const u=y/Math.max(1,height-1);
+   const tint=k=>Math.round(((a>>k)&255)*(1-u)+((b>>k)&255)*u);
+   defColor.fill((255<<24)|(tint(0)<<16)|(tint(8)<<8)|tint(16),y*width,(y+1)*width)
+  }
+ }
  function render(scene,cam){
   if(!height)return;
+  updateSky(scene);
   const want=height*.5/Math.tan(cam.fov*Math.PI/360);
   if(Math.abs(f-want)>.001){f=want;wasm.floor3D(f,160,0,160,0,1,0,1,0)}
   scene.updateMatrixWorld(true);cam.updateMatrixWorld(true);v.copy(cam.matrixWorldInverse);
