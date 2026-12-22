@@ -15,13 +15,13 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
   matrix.copy(override||new H.Matrix4().compose(v(x,y,z),q.setFromEuler(rot.set(rx,ry,rz)),v(w,h,d)));
   normal.getNormalMatrix(matrix);
   let color=colors.get(c);if(!color){color=new H.Color('#'+c.replace(/^!/,'')).toArray();colors.set(c,color);}
-  const pos=g.attributes.position,ns=g.attributes.normal,idx=g.index,glowing=c[0]==='!';
+  const pos=g.attributes.position,ns=g.attributes.normal,idx=g.index,vc=g.attributes.color,glowing=c[0]==='!';
   let b=o.parts[+glowing][0];if(!b){b={p:[],n:[],c:[],i:[]};o.parts[+glowing].push(b);}
   const base=b.p.length/3;
   for(let j=0;j<pos.count;j++){
    pp.fromBufferAttribute(pos,j).applyMatrix4(matrix);b.p.push(pp.x,pp.y,pp.z);
    nn.fromBufferAttribute(ns,j).applyNormalMatrix(normal);b.n.push(nn.x,nn.y,nn.z);
-   b.c.push(...color);
+   if(vc)b.c.push(vc.getX(j),vc.getY(j),vc.getZ(j));else b.c.push(...color);
   }
   if(idx){for(let j=0;j<idx.count;j++)b.i.push(base+idx.array[j]);}
   else for(let j=0;j<pos.count;j++)b.i.push(base+j);
@@ -60,25 +60,64 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
  orange:['e6a055','c07d44','f6cc72','dd916a','d68c77','cc963d'],
  tux:['423947','302936','e8b85f','b58fa4','b58fa4','77654b']
  }[variant];
- const [black,ink,gold,silk,_,iris]=pal,clothes=santa?"ad3d4e":black,body=obj(actor,0,.46,0),head=obj(body,0,.525,0);
+ const [black,ink,gold,silk,_,iris]=pal,isNana=variant==='nana';
+ const knit=isNana?{main:'547353',trim:'49664b',yoke:'668362',fair:'f3deb5',edge:'d2af74',soft:'e1c898'}:
+ {main:'707da8',trim:'5d6b95',yoke:'e5dfd1',fair:'596a9c',edge:'b6bdd5',soft:'f2e6d3'};
+ const clothes=santa?knit.main:black,body=obj(actor,0,.46,0),head=obj(body,0,.525,0);
  const legs=[],arms=[],hands=[],ears=[],eyes=[],tail=[],tails=[];
- sphere(body,0,.085,0,.252,.341,.216,clothes,0,0,0,16);
- cone(body,0,.044,0,.252,.221,.205,clothes,16);
- if(!santa){ sphere(body,0,.124,.124,.17,.26,.112,variant==='coco'?'f8eee3':'e5bd97');}
- else {
-  const coatRed='ad3d4e', redLight='bf4b59', hem='fff0e3', belt='49313a', brass='efbf73';
-  // The costume is bound to the existing body, head and sleeve joints.
-  // Fur and tailoring are built on the original paw rig.
-  sphere(body,0,-.151,-.002,.238,.052,.212,hem,0,0,0,18);
-  geo(body,cyl(1,20),belt,0,.02,0,.258,.061,.224);
-  round(body,0,.019,.252,.129,.085,.032,brass);
-  round(body,0,.019,.272,.088,.049,.014,belt);
-  round(body,0,.02,.280,.024,.057,.012,brass);
-  sphere(body,0,.143,.218,.032,.112,.031,hem,0,0,0,12);
-  for(const y of [.105,.183])bead(body,0,y,.245,.019,brass,12);
-  sphere(body,0,.295,.016,.210,.056,.184,hem,0,0,0,18);
-  for(const i of [-1,1])for(let j=0;j<4;j++){
-   const y=.193-j*.036; sphere(body,i*(.114-j*.012),y,.209+j*.004,.015,.009,.012,'d9878a',0,i*.22,-i*.32,8);
+ if(!santa){
+  sphere(body,0,.085,0,.252,.341,.216,clothes,0,0,0,16);
+  cone(body,0,.044,0,.252,.221,.205,clothes,16);
+  sphere(body,0,.124,.124,.17,.26,.112,variant==='coco'?'f8eee3':'e5bd97');
+ }else {
+  const coatRed='ad3d4e', redLight='bf4b59', hem='fff0e3';
+  // The jacquard is baked onto one rounded knit mesh, including the back and sides.
+  const pullover=cacheGeo('jacquard',()=>{
+   const surface=new H.LatheGeometry([
+    [0,-.197],[.167,-.198],[.215,-.186],[.238,-.167],[.245,-.137],
+    [.252,-.105],[.261,-.061],[.263,-.014],[.262,.026],[.258,.068],
+    [.255,.107],[.249,.146],[.242,.187],[.237,.222],[.219,.254],
+    [.200,.283],[.178,.311],[.149,.332],[.111,.348],[.0,.351]
+   ].map(([r,y])=>new H.Vector2(r,y)),56);
+   const a=surface.attributes.position,vc=[],tones={};
+   for(const [key,hex] of Object.entries(knit))tones[key]=new H.Color('#'+hex);
+   for(let j=0;j<a.count;j++){
+    let x=a.getX(j),y=a.getY(j),z=a.getZ(j),u=Math.atan2(x,z);
+    const stitch=(.5+.5*cos(u*28+.19*(j%20)))*.027;
+    a.setXYZ(j,x*(1+stitch*.38),y,z*.91*(1+stitch*.38));
+    let base='main';
+    if(y>.091&&y<.25)base='yoke';
+    if((y>.065&&y<.082)||(y>.246&&y<.265))base='edge';
+    if(y<-.137||y>.313)base='trim';
+    vc.push(...tones[base].clone().multiplyScalar(1.014-stitch).toArray());
+   }
+   surface.setAttribute('color',new H.Float32BufferAttribute(vc,3));surface.computeVertexNormals();return surface;
+  });
+  geo(body,pullover,'ffffff');
+  // Rib ridges, with separate collars, body hem and knitted wristbands.
+  for(let j=0;j<25;j++){
+   const a=j*2*PI/25;
+   sphere(body,.239*sin(a),-.152,.218*cos(a),.010,.026,.007,knit.yoke,0,a,0,7);
+   sphere(body,.153*sin(a),.326,.141*cos(a),.010,.020,.008,knit.edge,0,a,0,7);
+  }
+  // Embroidered eight-point snowflakes wrap around the yoke.
+  const motif=(y,a,r)=>[sin(a)*r,y,cos(a)*r*.914];
+  for(let n=0;n<8;n++){
+   const a=n*PI/4+.048,c=knit.fair;
+   const center=motif(.164,a,.250);
+   for(let j=0;j<8;j++){
+    const th=j*PI/4;
+    rod(body,center,motif(.164+cos(th)*.038,a+sin(th)*.155,.251-.007*cos(th)),.006,c,5);
+   }
+   for(const d of [-1,1]){
+    const dot=motif(.156,a+d*.295,.252);bead(body,...dot,.011,c,8);
+   }
+  }
+  for(let n=0;n<19;n++){
+   const a=n*2*PI/19;
+   const c=knit.soft;
+   rod(body,motif(-.062,a-.079,.267),motif(-.087,a,.264),.0054,c,5);
+   rod(body,motif(-.087,a,.264),motif(-.062,a+.079,.267),.0054,c,5);
   }
   const cap=obj(head,-.035,.320,-.132);cap.rotation.z=.19;cap.rotation.x=-.074;
   // Low plush brim, shifted back so the ears and forehead markings show.
@@ -99,6 +138,20 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
   g.computeVertexNormals();return g;
  });
  geo(head,faceGeo,black,0,.012,-.005,.433,.364,.345);
+ // A single continuous gradient (no dark outline and no white sclera).
+ // A little blue/green stays visible at the lower edge without a hard concentric ring.
+ const kindEye=cacheGeo('kind-eye',()=>{
+  const g=new H.SphereGeometry(1,26,20),v=g.attributes.position,vc=[];
+  const irisTone=new H.Color(isNana?0x78905e:0x688fae),pupil=new H.Color(isNana?0x333e36:0x323b50);
+  for(let j=0;j<v.count;j++){
+   const x=v.getX(j),y=v.getY(j),z=v.getZ(j);
+   const radius=Math.hypot(x*.89,(y-.14)*.9);
+   const tint=cap((radius-.40)*1.06,0,.67)*cap(.67-y*.49,.14,1);
+   vc.push(...pupil.clone().lerp(irisTone,tint).toArray());
+   v.setXYZ(j,x*(1-.049*max(0,-y)),y,z);
+  }
+  g.setAttribute('color',new H.Float32BufferAttribute(vc,3));g.computeVertexNormals();return g;
+ });
  const earShape=[[-.20,-.10],[-.192,.045],[-.153,.253],[-.115,.327],[-.083,.348],[-.046,.325],[.04,.235],[.173,.061],[.196,-.044],[.129,-.116]];
  for(const i of [-1,1]){
   const leg=obj(actor,i*.126,.352,0),arm=obj(body,i*.244,.235,0),cuff=obj(arm,0,-.165,0);
@@ -137,12 +190,20 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
    // Keep one soft, distinct paw pad flush with the top of the sofa cushion.
    sphere(repose,i*.112,.054,.277-.010*i,.081,.049,.090,paws,0,-i*.045,0,20);
   }else{
-   sphere(leg,0,-.104,0,.098,.161,.101,santa?'873544':ink,0,0,0,11);
+   sphere(leg,0,-.104,0,.098,.161,.101,santa?(isNana?'4a5540':'66698a'):ink,0,0,0,11);
    sphere(leg,0,-.249,.035,.111,.099,.132,variant==='nana'?'e6c29d':black,0,0,0,16);
    sphere(leg,0,-.304,.049,.104,.032,.123,variant==='nana'?'be9778':'ded2c8');
    for(const k of [-1,1])sphere(leg,k*.043,-.265,.152,.007,.021,.009,variant==='nana'?'c09b7f':'dacbc4',0,0,k*.09,7);
    sphere(arm,0,-.069,0,.104,.15,.105,clothes);
-   if(santa)sphere(cuff,0,-.033,.013,.103,.054,.11,'fff0e3',0,0,0,15);
+   if(santa){
+    geo(cuff,cyl(.91,16),knit.trim,0,-.029,.010,.102,.094,.105);
+    for(let j=0;j<9;j++){
+     const a=j*2*PI/9;
+     sphere(cuff,.099*sin(a),-.036,.010+.103*cos(a),.008,.033,.008,knit.edge,0,a,0,7);
+    }
+    sphere(arm,0,-.081,.085,.082,.030,.043,knit.yoke,0,0,0,14);
+    for(const k of [-1,1])rod(arm,[k*.016,-.073,.127],[k*.045,-.091,.116],.006,knit.fair,6);
+   }
    sphere(cuff,0,-.119,.016,.095,.127,.103,black);
    sphere(cuff,i*.054,-.105,.044,.037,.046,.043,black);
   }
@@ -153,13 +214,10 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
   cut(e,p,i*.021,.008,.117,.405,.453,.013,variant==='nana'?'dfa5a0':'f2bbb0',0,0,0,.022);
   sphere(e,-i*.034,-.054,.035,.133,.084,.097,black,0,0,0,14);
   ears.push(e);
-  const eye=obj(head,.173*i,.014,.309);eye.rotation.y=.32*i;
-  sphere(eye,0,0,-.003,.101,.109,.043,'4e414d',0,0,0,19);
-  sphere(eye,0,-.005,.021,.091,.097,.032,iris,0,0,0,19);
-  sphere(eye,0,-.046,.034,.068,.041,.022,variant==='nana'?'!b2cb79':'!a5cbe4',0,0,0,16);
-  sphere(eye,-.006*i,.012,.042,.059,.072,.023,variant==='nana'?'!28372d':'!293947',0,0,0,17);
-  sphere(eye,-.029,.046,.062,.019,.021,.010,'!fcf5e5',0,0,.39,10);
-  bead(eye,.029,-.020,.062,.009,'!fff6e7');
+  const eye=obj(head,.171*i,.009,.317);eye.rotation.y=.31*i;eye.rotation.z=-i*.075;
+  geo(eye,kindEye,'!ffffff',0,0,.012,.088,.095,.039);
+  sphere(eye,-.024,.035,.045,.018,.017,.010,'!fbf5eb',0,0,.41,12);
+  sphere(eye,.022,-.028,.044,.007,.007,.005,isNana?'!c4cbb0':'!c0d1dd',0,0,0,9);
   sphere(head,i*.282,-.075,.276,.063,.029,.017,variant==='nana'?'ce8f83':'e3a19c',0,i*.59,-i*.09,16);
   for(let k=0;k<2;k++){
    const a=i*.33,b=i*(.445-k*.022),y=-.088-k*.033;
