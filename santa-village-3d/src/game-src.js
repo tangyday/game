@@ -192,21 +192,16 @@ function ending(){
  ],'ending');
 }
 function updateSize(){
- const h=window.innerHeight||document.documentElement.clientHeight;
- if(h>0)game.style.setProperty('--view-height',h+'px');
- const w=game.clientWidth||window.innerWidth,gh=game.clientHeight||h,vv=window.visualViewport,screen=window.screen;
- const phone=/Android|iPhone|iPod/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints||0)>0;
- const portraitScreen=screen&&screen.height>screen.width;
- const portraitVisual=vv&&vv.height>vv.width*1.06;
- const stacked=!!(w>0&&((w<=760&&gh>w*1.04)||(phone&&w<=1200&&(gh>w*1.04||portraitScreen||portraitVisual))));
- game.classList.toggle('cover-portrait',stacked);
- if(stacked){
-  const art=Math.round(Math.max(138,Math.min(w*.855,gh*.455,Math.max(138,gh-270),465)));
-  game.style.setProperty('--cover-art-height',art+'px');
- }
+ const w=game.clientWidth,h=game.clientHeight;
+ // Do not size the canvas to an offscreen or not-yet-sized host.
+ if(w<60||h<80)return;
+ game.style.setProperty('--view-height',h+'px');
  if(active)resize();
 }
-window.addEventListener('resize',updateSize);window.addEventListener('orientationchange',updateSize);if(window.visualViewport)window.visualViewport.addEventListener('resize',updateSize);
+window.addEventListener('resize',updateSize);window.addEventListener('orientationchange',updateSize);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',updateSize);
+if(window.ResizeObserver)new ResizeObserver(updateSize).observe(game);
+window.addEventListener('pageshow',updateSize);document.addEventListener('visibilitychange',updateSize);
 let endingArtWarm;
 let renderer,camera,world,renderTime=0,pan=0,targetZoom=0,bodyPan=0,near=null,walk=null,markerInfo=[],savedAt=0,wWidth=0,wHeight=0;
 const worlds=new Map();
@@ -247,12 +242,16 @@ function sceneTo(idx){
  const backward=idx<state.zone;hideModal();state.zone=idx;
  state.pos=backward?[0,-4.74]:[0,4.24];setWorld(idx,state.pos);save();toast(zones[idx]);
 }
-function makeRenderer(){
+const matchingAndroidView=/Android/i.test(navigator.userAgent||'')&&/(;\s*wv\b|Version\/4\.0)/i.test(navigator.userAgent||'');
+async function makeRenderer(){
+ if(matchingAndroidView){
+  try{return await softwareRenderer(T)}catch(e){console.warn('Software renderer unavailable; trying WebGL',e)}
+ }
  const surface=document.createElement('canvas');
  try{
-  const context=surface.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
+  const context=surface.getContext('webgl2',{alpha:false,antialias:!matchingAndroidView,powerPreference:'default'});
   if(context){
-   const r=new T.WebGLRenderer({canvas:surface,context,antialias:true,alpha:false,powerPreference:'high-performance'});
+   const r=new T.WebGLRenderer({canvas:surface,context,antialias:!matchingAndroidView,alpha:false,powerPreference:'default'});
    r.setPixelRatio(Math.min(devicePixelRatio||1,1.35));r.outputColorSpace=T.SRGBColorSpace;
    r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;
    return r;
@@ -271,7 +270,19 @@ async function start(reset=false){
    renderer.domElement.addEventListener('webglcontextlost',switchRenderer);
    game.dataset.renderer=renderer.isCPU?'software':'webgl2';
   }
-  cover.hidden=true;playfield.hidden=false;active=true;guard();resize();setWorld(state.zone,state.pos);
+  // Keep the cover visible until the game has drawn a real first frame.
+  playfield.hidden=false;active=true;resize();setWorld(state.zone,state.pos);
+  try{
+   world.update(renderTime,false,state.done,0,[lightingAge(1,performance.now()),lightingAge(6,performance.now()),lightingAge(7,performance.now())]);
+   renderer.render(world.scene,camera);labels();
+  }catch(firstError){
+   if(renderer.isCPU)throw firstError;
+   const failed=renderer;
+   renderer=await softwareRenderer(T);space.replaceChildren(renderer.domElement);
+   game.dataset.renderer='software';failed.dispose();resize();cameraPose(true);
+   renderer.render(world.scene,camera);labels();
+  }
+  cover.hidden=true;guard();
   save();$('#boot-status').textContent='';
   if(state.done[7])ending();
   else if(!state.clues.some(Boolean)&&!state.done.some(Boolean)){
@@ -282,15 +293,18 @@ async function start(reset=false){
   $('#boot-status').textContent='이 환경에서 3D 화면을 열지 못했어요. 앱을 새로 열거나 브라우저에서 다시 시도해 주세요.';
  }finally{loading=false;$('#play').disabled=false;$('#fresh').disabled=false}
 }
+let switching=false;
 async function switchRenderer(event){
- event.preventDefault();if(!active||renderer.isCPU)return;
+ if(event)event.preventDefault();if(!active||!renderer||renderer.isCPU||switching)return;switching=true;
  const old=renderer;
  try{renderer=await softwareRenderer(T);space.replaceChildren(renderer.domElement);game.dataset.renderer='software';resize();old.dispose();toast('가벼운 그래픽 모드로 바꿨어요.');}
- catch(_){goCover(false);$('#boot-status').textContent='그래픽 연결이 끊겼어요. 저장한 곳부터 다시 열 수 있어요.';}
+ catch(_){goCover(false);$('#boot-status').textContent='그래픽 연결이 끊겼어요. 저장한 곳부터 다시 열 수 있어요.';}finally{switching=false;}
 }
 function resize(){
- if(!renderer||!active)return;
- wWidth=Math.max(2,space.clientWidth);wHeight=Math.max(2,space.clientHeight);
+ if(!renderer||!active||space.clientWidth<60||space.clientHeight<80)return;
+ const nw=space.clientWidth,nh=space.clientHeight;
+ if(wWidth===nw&&wHeight===nh&&renderer.domElement.dataset.sized)return;
+ wWidth=nw;wHeight=nh;renderer.domElement.dataset.sized="1";
  camera.aspect=wWidth/wHeight;camera.fov=camera.aspect<.8?53:46;camera.updateProjectionMatrix();
  if(renderer.isCPU)renderer.setSize(wWidth,wHeight);
  else renderer.setSize(wWidth,wHeight,false);
@@ -387,14 +401,19 @@ let last=0,animation=0;
 function loop(ms){
  animation=requestAnimationFrame(loop);
  const dt=last?Math.min(.045,(ms-last)/1000):.016;last=ms;
- if(!active||!world||document.hidden)return;
+ if(!active||!world||document.hidden||switching||space.clientWidth<60||space.clientHeight<80)return;
  const moving=move(dt);
  cameraPose();
  renderTime+=dt;
  const interval=renderer.isCPU?48:15;
  if(ms-(loop.lastRender||0)>=interval){
   world.update(renderTime,moving,state.done,flight,[lightingAge(1,ms),lightingAge(6,ms),lightingAge(7,ms)]);
-  renderer.render(world.scene,camera);labels();loop.lastRender=ms;
+  try{renderer.render(world.scene,camera);labels();loop.lastRender=ms}
+  catch(e){
+   console.error(e);
+   if(renderer.isCPU){try{save()}catch(_){}active=false;cover.hidden=false;playfield.hidden=true;$("#boot-status").textContent="3D 화면을 그리지 못했어요. 다시 실행해 주세요.";}
+   else switchRenderer();
+  }
  }
  if(moving&&ms-savedAt>3600){savedAt=ms;save()}
 }
@@ -482,7 +501,8 @@ window.addEventListener('popstate',e=>{
 window.addEventListener('pageshow',()=>{if(active){guard();resize();}});
 window.addEventListener('pagehide',()=>{if(active)save()});
 document.addEventListener('visibilitychange',()=>{if(active&&document.hidden)save()});
-try{returnToHost=history.length>1&&!marked()&&!!document.referrer;if(marked()){actionAfterPop='cover';history.back()}}catch(_){}
+try{returnToHost=history.length>1&&!marked()&&!!document.referrer;if(marked()){const oldState=Object.assign({},history.state);delete oldState[guardKey];history.replaceState(oldState,'',location.href)}}catch(_){}
 updateSize();updateCover();$('#boot-status').textContent='';$('#play').disabled=false;
+document.dispatchEvent(new Event('santa-ready'));
 animation=requestAnimationFrame(loop);
 })();

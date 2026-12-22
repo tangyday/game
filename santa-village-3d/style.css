@@ -2,7 +2,7 @@
 @font-face{font-family:SnowTitle;src:url(fonts/SnowTitle.woff) format("woff");font-style:normal;font-weight:400;font-display:swap}
 :root{color-scheme:light;--ink:#25363a;--muted:#52686b;--cream:#fff9eb;--red:#a9394c;--red-dark:#862b3e;--pine:#28554d;--stroke:#d9d5c3;--gold:#f5cf83;--snow:#e9f6f5;font-family:SnowBody,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);background:#152831}
 *,*::before,*::after{box-sizing:border-box}body{margin:0}html,body{width:100%;height:100%;overflow:hidden}button{font:inherit;color:var(--ink);border:1px solid var(--stroke);background:#fffdf4;border-radius:13px;padding:.65rem .9rem;cursor:pointer;min-height:44px;touch-action:manipulation;word-break:keep-all}button:hover:not(:disabled){filter:brightness(1.06)}button:disabled{cursor:default;opacity:.55}button:focus-visible{outline:3px solid #e8ab5a;outline-offset:3px}.primary{background:var(--red);color:#fffaf0;border-color:var(--red-dark);box-shadow:0 3px 0 #65203355}.primary:hover:not(:disabled){background:#b94558}h1,h2,strong,button.primary{font-family:SnowTitle,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;font-weight:400}p{margin:0}[hidden]{display:none!important}
-#game{position:fixed;inset:0 auto auto 0;width:100%;height:100vh;height:var(--view-height,100dvh);overflow:hidden;background:#152831}
+#game{position:fixed;top:0;left:0;right:0;bottom:0;width:auto;height:auto;min-height:1px;overflow:hidden;background:#152831}
 .cover{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 15% 5%,#376066 0%,transparent 54%),radial-gradient(ellipse at 100% 100%,#3d2839,transparent 55%),#14262d;color:#fff6df}
 .cover-inner{width:min(1300px,100%);min-height:100%;margin:auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(26px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(26px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;justify-content:space-between;gap:25px}
 .cover-top,.cover-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}.cover-top{font-size:.87rem;color:#ffe9b6}.brand{display:inline-flex;align-items:center;gap:.5rem}.brand img{width:31px;height:31px}.issue,.cover-footer span:last-child{font:600 .69rem/1.2 system-ui,sans-serif;letter-spacing:.19em;white-space:nowrap}.cover-footer{font-size:.8rem;color:#d0ddd7;opacity:.85}
@@ -116,3 +116,15 @@
 #game.cover-portrait #cover .cover-detail span{white-space:nowrap}
 #game.cover-portrait #cover .cover-detail span+span::before{margin-right:8px}
 #game.cover-portrait #cover .cover-mark{display:none}
+
+/* Android WebViews can paint negative-z children or a zero-height root incorrectly
+   during page transitions. Use positive stacking and the layout viewport itself. */
+#game #cover{top:0;right:0;bottom:0;left:0;z-index:10;overflow-y:auto;background:#f0f6ea;visibility:visible}
+#game #cover .cover-img{z-index:0}
+#game #cover .cover-scrim{z-index:1}
+#game #cover .cover-brand,#game #cover .cover-copy,#game #cover .cover-mark{z-index:2}
+#game #playfield,#game #viewport,#game #markers{top:0;right:0;bottom:0;left:0}
+#game #playfield{z-index:1}
+#game #cover #boot-status:not(:empty){display:block;min-height:1.2em;line-height:1.45}
+#webview-failure{position:relative;padding:6px 0;color:#774652;line-height:1.4}
+#webview-failure button{display:inline-block;background:#fffaf1;border-color:#bda9a0;font-size:.9rem;margin-top:5px}
