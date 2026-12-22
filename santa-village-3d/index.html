@@ -17,33 +17,30 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://nyamplay.pages.dev/santa-village-3d/og-santa-village.jpg">
 <link rel="icon" href="./star.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=1">
+<link rel="stylesheet" href="./style.css?v=20261222-classic2">
 <title>코코와 나나의 산타마을 (3D)</title>
 </head>
 <body>
 <main id="game">
  <section class="cover" id="cover">
-  <div class="cover-inner">
-   <header class="cover-top"><span class="brand"><img src="star.svg" alt="">냥냥 크리스마스</span><span class="issue">COCO &amp; NANA</span></header>
-   <div class="cover-grid">
-    <div class="hero-art"><img src="cover.webp" alt="눈 내리는 산타마을의 코코와 나나" width="1200" height="630"><span class="art-caption">눈 내리는 크리스마스 이브</span></div>
-    <div class="cover-copy">
-      <p class="eyebrow">별빛 아래 펼쳐지는 3D 모험</p>
-      <h1>코코와 나나의<br><em>산타마을</em></h1>
-      <p class="intro">썰매가 떠나기 전, 크리스마스 마을에 도움이 필요해요.<br class="desktop"> 코코가 되어 나나와 산타의 선물 배달을 도와주세요.</p>
-      <div class="badges"><span>4개 공간</span><span>8개 임무</span><span>자동 저장</span></div>
-      <div class="cover-buttons"><button class="primary" id="play" disabled>산타마을로 가기</button><button id="fresh" hidden>처음부터</button><button id="help">조작법</button></div>
-      <p id="boot-status" role="status">게임을 준비하는 중이에요.</p>
-    </div>
-   </div>
-   <footer class="cover-footer"><span>밤하늘에 첫 별이 뜨면, 산타의 일이 시작돼요.</span><span>NYAMPLAY</span></footer>
+  <img class="cover-img" src="cover.webp?v=2" alt="눈 내리는 산타마을의 코코와 나나" width="1200" height="630">
+  <div class="cover-scrim" aria-hidden="true"></div>
+  <div class="cover-brand"><img src="coco.svg" alt=""> 코코와 나나</div>
+  <div class="cover-copy">
+   <p class="eyebrow">별빛 아래 펼쳐지는 3D 모험</p>
+   <h1>코코와 나나의<br><span>산타마을</span></h1>
+   <p class="intro">썰매가 떠나기 전, 크리스마스 마을에 도움이 필요해요.<br class="desktop"> 코코가 되어 나나와 산타의 선물 배달을 도와주세요.</p>
+   <div class="cover-buttons"><button class="primary" id="play" disabled>산타마을로 가기</button><button id="fresh" hidden>처음부터</button><button id="help">조작법</button></div>
+   <div class="cover-detail"><span>4개 공간</span><span>8개 임무</span><span>자동 저장</span></div>
+   <p id="boot-status" role="status">게임을 준비하는 중이에요.</p>
   </div>
+  <span class="cover-mark">눈 내리는 크리스마스 이브</span>
  </section>
  <section id="playfield" hidden aria-label="산타마을 탐험">
   <div id="viewport" aria-hidden="true"></div>
   <div id="markers" aria-label="조사할 수 있는 사물"></div>
   <header id="hud">
-   <div class="zone"><img src="star.svg" alt=""><div><span id="chapter"></span><strong id="zone-name"></strong></div></div>
+   <div class="zone"><img src="coco.svg" alt=""><div><span id="chapter"></span><strong id="zone-name"></strong></div></div>
    <div class="hud-buttons"><button id="journal" aria-label="코코의 수첩">수첩</button><button id="menu" aria-label="게임 메뉴">메뉴</button></div>
   </header>
   <aside id="objective"><span id="progress"></span><strong id="goal"></strong></aside>
@@ -57,6 +54,6 @@
  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
 </main>
 <noscript>이 게임을 시작하려면 자바스크립트를 켜주세요.</noscript>
-<script src="./game.js?v=1" defer onerror="document.getElementById('boot-status').textContent='게임 파일을 불러오지 못했어요. 같은 폴더에 game.js가 있는지 확인해 주세요.'"></script>
+<script src="./game.js?v=20261222-classic2" defer onerror="document.getElementById('boot-status').textContent='게임 파일을 불러오지 못했어요. 같은 폴더에 game.js가 있는지 확인해 주세요.'"></script>
 </body>
 </html>

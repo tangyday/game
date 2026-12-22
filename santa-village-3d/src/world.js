@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.min.js';
+import {makeHero} from './classic-hero.js';
 
 export {T};
 const gBox=new T.BoxGeometry(1,1,1), gBall=new T.SphereGeometry(.5,16,10), gCone=new T.ConeGeometry(.5,1,12), gRound=new T.CylinderGeometry(.5,.5,1,12), gRing=new T.TorusGeometry(.5,.082,6,20);
@@ -25,65 +26,20 @@ function starGeom(){
  return new T.ExtrudeGeometry(s,{depth:.12,bevelEnabled:true,bevelSize:.035,bevelThickness:.022,bevelSegments:1,steps:1,curveSegments:1});
 }
 const starG=starGeom(), star=(p,x,y,z,size,on=true)=>piece(p,starG,on?gold:0xb19b7e,x,y,z,size,size,size,on?.34:0);
-const earGeo=(()=>{const s=new T.Shape();s.moveTo(-.25,-.18);s.quadraticCurveTo(-.24,.12,-.12,.51);s.quadraticCurveTo(-.08,.64,.015,.56);s.quadraticCurveTo(.15,.43,.25,-.14);s.closePath();return new T.ExtrudeGeometry(s,{depth:.18,bevelEnabled:true,bevelSize:.04,bevelThickness:.034,bevelSegments:2,steps:1,curveSegments:5})})();
 function santaHat(p,y,x=0){
  const h=group(p,x,y,0);h.rotation.z=-.17;
  ball(h,cream,0,0,0,.72,.18,.69);cone(h,red,.018,.29,0,.62,.59,.62).rotation.z=.18;
  ball(h,red,-.12,.45,.02,.38,.31,.39);ball(h,cream,-.236,.565,.032,.21,.218,.213);return h;
 }
-export function cat(p,isNana=false){
- const root=group(p),rig=group(root);const fur=isNana?0xb88058:0xfffafa,dark=isNana?0x704737:0x9d9da8,white=isNana?0xf6d7ac:0xfffbf7;
- const gaze=0x292132, pink=0xc98186;
- ball(rig,red,0,.586,0,.69,.79,.49);ball(rig,cream,0,.335,0,.72,.124,.526);
- box(rig,0x483537,0,.465,.249,.522,.096,.026);box(rig,gold,0,.465,.269,.148,.112,.044);
- box(rig,0x66444a,0,.465,.295,.085,.059,.01);
- ball(rig,cream,0,.878,.012,.65,.145,.535);
- const legs=[],arms=[];
- for(const side of [-1,1]){
-  const l=group(rig,side*.163,.35,.013);
-  ball(l,red,0,-.09,0,.22,.27,.242);ball(l,white,0,-.249,.068,.252,.212,.34);legs.push(l);
-  const arm=group(rig,side*.308,.74,.03);arm.rotation.z=side*.14;
-  ball(arm,red,side*.062,-.14,.003,.243,.374,.245);
-  ball(arm,cream,side*.102,-.264,.023,.213,.125,.222);
-  ball(arm,white,side*.109,-.33,.03,.23,.2,.24);arms.push(arm);
- }
- const tail=group(rig,0,.41,-.23);
- const pts=[[0,0,0],[.11,.025,-.21],[.24,.08,-.4],[.365,.19,-.49],[.405,.32,-.535],[.37,.41,-.552]];
- for(let j=0;j<pts.length-1;j++){
-  const cc=isNana?(j%2?fur:dark):(j===4?white:dark);
-  bend(tail,cc,pts[j],pts[j+1],.106-j*.01);
-  ball(tail,cc,...pts[j+1],.216-j*.02,.216-j*.02,.216-j*.02);
- }
- const head=group(rig,0,1.145,.015);
- ball(head,fur,0,0,0,.965,.77,.76);
- for(const s of [-1,1]){
-  const e=group(head,s*.322,.229,-.072);e.rotation.z=-s*.24;
-  piece(e,earGeo,fur,0,0,0,.69,.62,.88);piece(e,earGeo,0xedafb0,0,.021,.139,.44,.39,.33);
-  ball(head,white,s*.246,-.142,.288,.365,.266,.216);
-  const eye=ball(head,isNana?0x679463:gaze,s*.205,.038,.344,.225,.263,.123);eye.rotation.y=s*.18;
-  ball(head,gaze,s*.205,.043,.391,isNana?.147:.188,.205,.071);
-  ball(head,0xfff7e3,s*.205-.029,.098,.42,.054,.054,.027,.2);
-  ball(head,0xe4cfbb,s*.205+.04,-.014,.419,.025,.024,.014,.06);
-  ball(head,pink,s*.319,-.103,.369,.107,.058,.028);
-  const mound=ball(head,dark,s*.127,.241,.292,isNana?.095:.147,isNana?.095:.105,.046);
-  mound.rotation.z=s*.39;
-  if(isNana){
-   for(let i=0;i<3;i++){const h=ball(head,dark,s*(.393-i*.009),.158-i*.084,.231+i*.022,.157,.038,.056);h.rotation.z=s*-.31}
-  }
-  bend(head,0x744b50,[0,-.135,.424],[s*.056,-.18,.409],.012);
-  bend(head,0x744b50,[s*.056,-.18,.409],[s*.113,-.166,.395],.012);
- }
- ball(head,pink,0,-.106,.422,.134,.088,.078);
- santaHat(head,.337,.032);
- return {root,rig,head,legs,arms,tail};
+function cat(parent,isNana=false){
+ const actor=makeHero(T,isNana?'nana':'coco',false,true);
+ actor.root.scale.setScalar(isNana?1.31:1.39);
+ parent.add(actor.root);
+ return actor;
 }
-export function animateCat(c,time,moving=false){
- const gait=moving?Math.sin(time*11):0;
- c.legs[0].rotation.x=gait*.54;c.legs[1].rotation.x=-gait*.54;
- c.arms[0].rotation.x=-gait*.46;c.arms[1].rotation.x=gait*.46;
- c.tail.rotation.y=Math.sin(time*3)*.23;
- c.rig.position.y=moving?Math.abs(gait)*.058:Math.sin(time*2)*.012;
- c.head.rotation.z=moving?gait*.035:Math.sin(time*1.45)*.035;
+function animateCat(c,dt,moving=false){
+ const {x,z}=c.root.position;
+ c.update(dt,{x,z,yaw:Math.PI-c.root.rotation.y,speed:moving?3.56:0});
 }
 function sleigh(p,x,z){
  const a=group(p,x,0,z),brass=0xd89955;
@@ -339,15 +295,15 @@ export function makeWorld(idx){
   gate('back','눈꽃 우체국',-3.81,5.2);
  }
  const c=cat(scene);c.root.position.set(0,0,4.06);
- const shadows=[c,...actors].map(ca=>{const sh=ball(scene,interior?0x92786c:0xa9bed5,ca.root.position.x,.014,ca.root.position.z,.84,.024,.55);return sh});
+ let lastAnimationAt=null;
  const flakes=interior?[]:Array.from({length:39},(_,i)=>{
   const q=ball(scene,0xf8fcff,0,0,0,.035+(i%5)*.008,.035+(i%5)*.008,.035+(i%5)*.008,.35);
   return {q,x:Math.sin(i*423.39)*10.8,z:Math.cos(i*32.21)*10.7,h:i*3.21%7};
  });
  function update(t,moving,done,flight){
   for(const change of changes)change(t,done,flight);
-  animateCat(c,t,moving);for(const n of actors)animateCat(n,t+1.2,false);
-  [c,...actors].forEach((n,i)=>{shadows[i].position.x=n.root.position.x;shadows[i].position.z=n.root.position.z});
+  const dt=lastAnimationAt===null?0:Math.min(.065,Math.max(0,t-lastAnimationAt));lastAnimationAt=t;
+  animateCat(c,dt,moving);for(const n of actors)animateCat(n,dt,false);
   for(const f of flakes){f.q.position.set(f.x+Math.sin(t*.6+f.h)*.42,(f.h+70-t*.62%7)%7,f.z+Math.cos(t*.7+f.h)*.28)}
   if(lamps[0]){lamps[0].visible=done[1];if(done[1])lamps[0].rotation.y=Math.sin(t*1.15)*.32;}
  }
