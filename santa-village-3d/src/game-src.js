@@ -172,7 +172,21 @@ function ending(){
   ['마을 더 둘러보기',closeDialog,'primary'],['표지로',()=>goCover(false)]
  ],'ending');
 }
-function updateSize(){const h=window.innerHeight||document.documentElement.clientHeight;if(h>0)game.style.setProperty('--view-height',h+'px');if(active)resize();}
+function updateSize(){
+ const h=window.innerHeight||document.documentElement.clientHeight;
+ if(h>0)game.style.setProperty('--view-height',h+'px');
+ const w=game.clientWidth||window.innerWidth,gh=game.clientHeight||h,vv=window.visualViewport,screen=window.screen;
+ const phone=/Android|iPhone|iPod/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints||0)>0;
+ const portraitScreen=screen&&screen.height>screen.width;
+ const portraitVisual=vv&&vv.height>vv.width*1.06;
+ const stacked=!!(w>0&&((w<=760&&gh>w*1.04)||(phone&&w<=1200&&(gh>w*1.04||portraitScreen||portraitVisual))));
+ game.classList.toggle('cover-portrait',stacked);
+ if(stacked){
+  const art=Math.round(Math.max(138,Math.min(w*.855,gh*.455,Math.max(138,gh-270),465)));
+  game.style.setProperty('--cover-art-height',art+'px');
+ }
+ if(active)resize();
+}
 window.addEventListener('resize',updateSize);window.addEventListener('orientationchange',updateSize);if(window.visualViewport)window.visualViewport.addEventListener('resize',updateSize);
 let endingArtWarm;
 let renderer,camera,world,renderTime=0,pan=0,targetZoom=0,bodyPan=0,near=null,walk=null,markerInfo=[],savedAt=0,wWidth=0,wHeight=0;

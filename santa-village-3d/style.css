@@ -57,24 +57,6 @@
 #toast,.keyboard{background:#fff9eef5;color:#593c44;border:1px solid #a7bca1;border-radius:999px}
 .keyboard span{color:#9e6574}
 @media(pointer:coarse),(max-width:720px){#markers .marker{min-height:33px}}
-@media(max-width:760px) and (orientation:portrait){
- #cover:not([hidden]){display:block;--art-height:clamp(195px,min(calc(var(--view-height,100vh)*.46),84vw),410px)}
- #cover .cover-img,#cover .cover-scrim{height:var(--art-height)}
- #cover .cover-img{object-position:center 48%}
- #cover .cover-scrim{background:linear-gradient(180deg,#f0f6ea00 62%,#f0f6ea38 77%,#f0f6eab8 92%,#f0f6ea 100%)}
- #cover .cover-brand{top:max(12px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));padding:4px 10px 4px 4px;font-size:.82rem}
- #cover .cover-brand img{width:27px;height:27px}
- #cover .cover-copy{width:min(560px,100%);margin:auto;text-align:center;padding:calc(var(--art-height) - 12px) max(16px,env(safe-area-inset-right,0px)) calc(23px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
- #cover .eyebrow{font-size:.73rem;padding:4px 10px}
- #cover h1{font-size:clamp(2.18rem,9.4vw,3.34rem);line-height:1.04;margin:9px 0 11px}
- #cover .intro{font-size:.9rem;line-height:1.43;margin:0 0 13px}
- #cover .cover-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:414px;margin:0 auto;gap:7px}
- #cover .cover-buttons #play{grid-column:1 / -1}
- #cover .cover-buttons #fresh[hidden]+#help{grid-column:1 / -1}
- #cover .cover-buttons button{min-height:44px}
- #cover .cover-detail{justify-content:center;margin-top:12px;font-size:.77rem}
- #cover .cover-mark{display:none}
-}
 @media(max-height:490px) and (orientation:landscape){
  #cover .cover-brand{top:9px;left:18px}
  #cover .cover-brand img{width:24px;height:24px}
@@ -104,3 +86,33 @@
 @media(min-width:761px) and (min-height:491px) and (max-aspect-ratio:29/20){
  #cover .cover-img{left:clamp(15px,3.6vw,42px);object-position:35% center}
 }
+
+/* A stacked cover follows the measured in-app window, including portrait WebViews
+   that report a desktop CSS width. The desktop art and horizontal fade are untouched. */
+#game.cover-portrait #cover:not([hidden]){display:block;padding:0;background:#f0f6ea;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#game.cover-portrait #cover .cover-img,#game.cover-portrait #cover .cover-scrim{
+ inset:0 0 auto 0;width:100%;height:var(--cover-art-height,296px)
+}
+#game.cover-portrait #cover .cover-img{object-fit:cover;object-position:49% 58%}
+#game.cover-portrait #cover .cover-scrim{
+ background:linear-gradient(to bottom,#f0f6ea00 76%,#f0f6ea24 84%,#f0f6eaa8 94%,#f0f6ea 100%)
+}
+#game.cover-portrait #cover .cover-brand{top:max(12px,env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));padding:4px 11px 4px 5px;font-size:.84rem;z-index:2}
+#game.cover-portrait #cover .cover-brand img{width:28px;height:28px}
+#game.cover-portrait #cover .cover-copy{
+ width:min(560px,100%);margin:0 auto;text-align:center;
+ padding:calc(var(--cover-art-height,296px) - 12px) max(18px,env(safe-area-inset-right,0px)) max(23px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))
+}
+#game.cover-portrait #cover .eyebrow{font-size:.76rem;padding:4px 10px}
+#game.cover-portrait #cover h1{font-size:clamp(2.05rem,8.8vw,3.25rem);line-height:1.03;margin:9px 0 13px}
+#game.cover-portrait #cover .intro{max-width:410px;font-size:clamp(.9rem,3.7vw,1.05rem);line-height:1.55;margin:0 auto 16px}
+#game.cover-portrait #cover .intro .desktop{display:initial}
+#game.cover-portrait #cover .cover-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin:auto;gap:8px}
+#game.cover-portrait #cover .cover-buttons button{width:100%;min-height:45px;font-size:.99rem;padding:8px 6px}
+#game.cover-portrait #cover .cover-buttons #play{grid-column:1/-1;min-height:50px;font-size:1.17rem}
+#game.cover-portrait #cover .cover-buttons #fresh[hidden]+#help{grid-column:1/-1}
+#game.cover-portrait #cover .cover-buttons button:not(.primary){background:#f5fcf9;color:#3a635d;border-color:#a1c8be}
+#game.cover-portrait #cover .cover-detail{justify-content:center;gap:4px 8px;margin-top:14px;font-size:.76rem}
+#game.cover-portrait #cover .cover-detail span{white-space:nowrap}
+#game.cover-portrait #cover .cover-detail span+span::before{margin-right:8px}
+#game.cover-portrait #cover .cover-mark{display:none}
