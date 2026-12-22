@@ -138,17 +138,16 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
   g.computeVertexNormals();return g;
  });
  geo(head,faceGeo,black,0,.012,-.005,.433,.364,.345);
- // A single continuous gradient (no dark outline and no white sclera).
- // A little blue/green stays visible at the lower edge without a hard concentric ring.
+ // Soft, nearly flat toy-like eyes. The pupil blends into a muted blue/green iris
+ // rather than sitting inside a bright ring. Wider, rounder lower eyelids.
  const kindEye=cacheGeo('kind-eye',()=>{
   const g=new H.SphereGeometry(1,26,20),v=g.attributes.position,vc=[];
-  const irisTone=new H.Color(isNana?0x6fa660:0x6cabc9),pupil=new H.Color(isNana?0x263933:0x293b50);
+  const irisTone=new H.Color(isNana?0x5c8058:0x547fa1),pupil=new H.Color(isNana?0x303831:0x303947);
   for(let j=0;j<v.count;j++){
    const x=v.getX(j),y=v.getY(j),z=v.getZ(j);
-   const radius=Math.hypot(x*.89,(y-.14)*.9);
-   const tint=cap((radius-.30)*1.83,0,.92)*cap(.77-y*.39,.38,1);
+   const tint=cap((.33-y)*.88,0,.69)*(.74+.26*cap(abs(x),0,1));
    vc.push(...pupil.clone().lerp(irisTone,tint).toArray());
-   v.setXYZ(j,x*(1-.049*max(0,-y)),y,z);
+   v.setXYZ(j,x*(1-.045*max(0,-y)),y,z);
   }
   g.setAttribute('color',new H.Float32BufferAttribute(vc,3));g.computeVertexNormals();return g;
  });
@@ -214,12 +213,12 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
   cut(e,p,i*.021,.008,.117,.405,.453,.013,variant==='nana'?'dfa5a0':'f2bbb0',0,0,0,.022);
   sphere(e,-i*.034,-.054,.035,.133,.084,.097,black,0,0,0,14);
   ears.push(e);
-  const eye=obj(head,.173*i,-.006,.322);eye.rotation.y=.32*i;eye.rotation.z=-i*.058;
-  // A warm-white sliver at the outer corner, not a white border around the iris.
-  sphere(eye,i*.009,-.004,.004,.082,.076,.025,'f6efe3',0,0,0,20);
-  geo(eye,kindEye,'!ffffff',-i*.006,.002,.016,.077,.081,.034);
-  sphere(eye,-i*.006-.023,.030,.045,.014,.014,.008,'!fcf5e8',0,0,.41,12);
-  sphere(eye,-i*.006+.022,-.025,.044,.006,.006,.004,isNana?'!d6dfbd':'!d0dfeb',0,0,0,9);
+  const eye=obj(head,.172*i,-.012,.326);eye.rotation.y=.35*i;eye.rotation.z=i*.028;
+  // Only the tiniest warm ivory crescent is visible at the outer corner.
+  sphere(eye,i*.005,-.004,.001,.066,.070,.016,'f1e6d8',0,0,0,20);
+  geo(eye,kindEye,'!ffffff',-i*.002,.001,.008,.066,.075,.021);
+  sphere(eye,-.018,.023,.027,.012,.012,.004,'!fff4e1',0,0,0,12);
+  sphere(eye,.016,-.024,.027,.005,.005,.003,isNana?'!b2bda1':'!b0c6d6',0,0,0,9);
   sphere(head,i*.282,-.083,.276,.055,.027,.017,variant==='nana'?'ce8f83':'e3a19c',0,i*.59,-i*.09,16);
   for(let k=0;k<2;k++){
    const a=i*.33,b=i*(.445-k*.022),y=-.088-k*.033;

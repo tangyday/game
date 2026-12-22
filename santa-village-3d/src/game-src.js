@@ -473,7 +473,7 @@ $('#help').onclick=help;
 $('#journal').onclick=()=>{
  const lines=titles.map((t,i)=>'<li>'+(state.done[i]?'✓ ':'○ ')+esc(t)+'</li>').join('');
  const hints=clues.map((c,i)=>state.clues[i]?'<p><strong>'+esc(c[0])+'</strong><br>'+esc(c[1])+'</p>':'').join('');
- open('코코의 수첩','<p><strong>'+esc(zones[state.zone])+' 둘러보기</strong></p><div class="choices spot-links"></div><p>임무 '+state.done.filter(Boolean).length+' / 8</p><ul class="note-list">'+lines+'</ul>'+hints,[['닫기',closeDialog,'primary']]);
+ open('코코의 수첩','<div class="journal-copy"><p><strong>'+esc(zones[state.zone])+' 둘러보기</strong></p><div class="choices spot-links"></div><p>임무 '+state.done.filter(Boolean).length+' / 8</p><ul class="note-list">'+lines+'</ul>'+hints+'</div>',[['닫기',closeDialog,'primary']]);
  const links=modal.querySelector('.spot-links');
  for(const item of world.items){
   const b=document.createElement('button');b.textContent=item.label;
