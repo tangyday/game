@@ -128,3 +128,14 @@
 #game #cover #boot-status:not(:empty){display:block;min-height:1.2em;line-height:1.45}
 #webview-failure{position:relative;padding:6px 0;color:#774652;line-height:1.4}
 #webview-failure button{display:inline-block;background:#fffaf1;border-color:#bda9a0;font-size:.9rem;margin-top:5px}
+
+/* Keep the goal card in its own row, regardless of font size or safe insets. */
+#game #hud{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:7px;row-gap:9px;align-items:start;z-index:3}
+#game #hud .zone{justify-self:start;min-height:48px;gap:7px;padding:6px 11px 6px 7px;max-width:100%}
+#game #hud .zone img{width:36px;height:36px;flex:0 0 36px}
+#game #hud .hud-buttons{grid-column:2;grid-row:1}
+#game #hud #objective{position:relative;grid-column:1/-1;grid-row:2;top:auto;left:auto;justify-self:start;width:fit-content;max-width:min(100%,380px);padding:8px 12px 9px}
+#game #goal{font-family:SnowBody,"Malgun Gothic",sans-serif;font-weight:400;font-size:.91rem;line-height:1.40;letter-spacing:.005em}
+#game #progress{font-size:.72rem;line-height:1.3;margin-bottom:2px}
+@media(max-width:360px){#game #hud .zone img{width:32px;height:32px;flex-basis:32px}#game #hud .zone strong{font-size:1.01rem}#game #hud{column-gap:5px;row-gap:9px}#game #hud .hud-buttons button{padding:7px 8px}}
+#game #viewport canvas {image-rendering:auto}

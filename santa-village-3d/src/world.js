@@ -859,9 +859,10 @@ export function makeWorld(idx){
   const [tree,signals,all]=lightAge;
   if(trailFx)trailFx(t,done,flight,signals,all);
   for(const change of changes)change(t,done,flight,tree);
-  const dt=lastAnimationAt===null?0:Math.min(.065,Math.max(0,t-lastAnimationAt));lastAnimationAt=t;
+  const dt=lastAnimationAt===null?0:Math.min(.16,Math.max(0,t-lastAnimationAt));lastAnimationAt=t;
   const celebrating=idx===0?tree>.29&&tree<1.12:idx===3?all>1.06&&all<1.73:false;
-  animateCat(c,dt,moving,celebrating&&!moving);for(const n of actors)animateCat(n,dt,false,celebrating);
+  const steps=Math.max(1,Math.ceil(dt/.054));
+  for(let k=0;k<steps;k++){animateCat(c,dt/steps,moving,celebrating&&!moving);for(const n of actors)animateCat(n,dt/steps,false,celebrating);}
   for(const f of flakes){f.q.position.set((idx===2?Math.max(2.1,Math.abs(f.x)):f.x)+Math.sin(t*.6+f.h)*.42,(f.h+70-t*.62%7)%7,f.z+Math.cos(t*.7+f.h)*.28)}
  }
  return {scene,items,obstacles,c,update};

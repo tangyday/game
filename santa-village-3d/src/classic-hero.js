@@ -142,11 +142,11 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
  // A little blue/green stays visible at the lower edge without a hard concentric ring.
  const kindEye=cacheGeo('kind-eye',()=>{
   const g=new H.SphereGeometry(1,26,20),v=g.attributes.position,vc=[];
-  const irisTone=new H.Color(isNana?0x78905e:0x688fae),pupil=new H.Color(isNana?0x333e36:0x323b50);
+  const irisTone=new H.Color(isNana?0x6fa660:0x6cabc9),pupil=new H.Color(isNana?0x263933:0x293b50);
   for(let j=0;j<v.count;j++){
    const x=v.getX(j),y=v.getY(j),z=v.getZ(j);
    const radius=Math.hypot(x*.89,(y-.14)*.9);
-   const tint=cap((radius-.40)*1.06,0,.67)*cap(.67-y*.49,.14,1);
+   const tint=cap((radius-.30)*1.83,0,.92)*cap(.77-y*.39,.38,1);
    vc.push(...pupil.clone().lerp(irisTone,tint).toArray());
    v.setXYZ(j,x*(1-.049*max(0,-y)),y,z);
   }
@@ -214,11 +214,13 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
   cut(e,p,i*.021,.008,.117,.405,.453,.013,variant==='nana'?'dfa5a0':'f2bbb0',0,0,0,.022);
   sphere(e,-i*.034,-.054,.035,.133,.084,.097,black,0,0,0,14);
   ears.push(e);
-  const eye=obj(head,.171*i,.009,.317);eye.rotation.y=.31*i;eye.rotation.z=-i*.075;
-  geo(eye,kindEye,'!ffffff',0,0,.012,.088,.095,.039);
-  sphere(eye,-.024,.035,.045,.018,.017,.010,'!fbf5eb',0,0,.41,12);
-  sphere(eye,.022,-.028,.044,.007,.007,.005,isNana?'!c4cbb0':'!c0d1dd',0,0,0,9);
-  sphere(head,i*.282,-.075,.276,.063,.029,.017,variant==='nana'?'ce8f83':'e3a19c',0,i*.59,-i*.09,16);
+  const eye=obj(head,.173*i,-.006,.322);eye.rotation.y=.32*i;eye.rotation.z=-i*.058;
+  // A warm-white sliver at the outer corner, not a white border around the iris.
+  sphere(eye,i*.009,-.004,.004,.082,.076,.025,'f6efe3',0,0,0,20);
+  geo(eye,kindEye,'!ffffff',-i*.006,.002,.016,.077,.081,.034);
+  sphere(eye,-i*.006-.023,.030,.045,.014,.014,.008,'!fcf5e8',0,0,.41,12);
+  sphere(eye,-i*.006+.022,-.025,.044,.006,.006,.004,isNana?'!d6dfbd':'!d0dfeb',0,0,0,9);
+  sphere(head,i*.282,-.083,.276,.055,.027,.017,variant==='nana'?'ce8f83':'e3a19c',0,i*.59,-i*.09,16);
   for(let k=0;k<2;k++){
    const a=i*.33,b=i*(.445-k*.022),y=-.088-k*.033;
    curve(head,[[a,y,.222],[i*.393,y+(k?-.012:.010),.215],[b,y+(k?-.035:.014),.204]],.0045,variant==='nana'?'71574f':'8e7e81',7,5);

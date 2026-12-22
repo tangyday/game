@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://nyamplay.pages.dev/santa-village-3d/og-santa-village.jpg">
 <link rel="icon" href="./star.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=20261222-webview9">
+<link rel="stylesheet" href="./style.css?v=20261222-smooth10">
 <title>코코와 나나의 산타마을 (3D)</title>
 <style>
 html,body{margin:0;width:100%;height:100%;background:#f0f6ea;overflow:hidden}
@@ -31,7 +31,7 @@ html,body{margin:0;width:100%;height:100%;background:#f0f6ea;overflow:hidden}
  <section class="cover" id="cover">
   <img class="cover-img" src="cover.webp?v=2" alt="눈 내리는 산타마을의 코코와 나나" width="1200" height="630">
   <div class="cover-scrim" aria-hidden="true"></div>
-  <div class="cover-brand"><img src="coco.svg" alt=""> 코코와 나나</div>
+  <div class="cover-brand"><img src="coco.svg?v=10" alt=""> 코코와 나나</div>
   <div class="cover-copy">
    <p class="eyebrow">별빛 아래 펼쳐지는 3D 모험</p>
    <h1>코코와 나나의<br><span>산타마을</span></h1>
@@ -47,10 +47,10 @@ html,body{margin:0;width:100%;height:100%;background:#f0f6ea;overflow:hidden}
   <div id="viewport" aria-hidden="true"></div>
   <div id="markers" aria-label="조사할 수 있는 사물"></div>
   <header id="hud">
-   <div class="zone"><img src="coco.svg" alt=""><div><span id="chapter"></span><strong id="zone-name"></strong></div></div>
+   <div class="zone"><img src="coco.svg?v=10" alt=""><div><span id="chapter"></span><strong id="zone-name"></strong></div></div>
    <div class="hud-buttons"><button id="journal" aria-label="코코의 수첩">수첩</button><button id="menu" aria-label="게임 메뉴">메뉴</button></div>
+   <aside id="objective"><span id="progress"></span><span id="goal"></span></aside>
   </header>
-  <aside id="objective"><span id="progress"></span><strong id="goal"></strong></aside>
   <div id="toast" role="status" hidden></div>
   <footer id="controls">
    <div id="stick" aria-label="이동 조이스틱"><span id="knob"></span><small>이동</small></div>
@@ -99,6 +99,6 @@ html,body{margin:0;width:100%;height:100%;background:#f0f6ea;overflow:hidden}
  setTimeout(function(){if(!ready)showError('게임 준비가 오래 걸리고 있어요. 연결을 확인하고 다시 불러와 주세요.')},12000);
 })();
 </script>
-<script src="./game.js?v=20261222-webview9" defer onerror="santaLoadError()"></script>
+<script src="./game.js?v=20261222-smooth10" defer onerror="santaLoadError()"></script>
 </body>
 </html>

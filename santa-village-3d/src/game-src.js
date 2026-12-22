@@ -203,6 +203,9 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',updateS
 if(window.ResizeObserver)new ResizeObserver(updateSize).observe(game);
 window.addEventListener('pageshow',updateSize);document.addEventListener('visibilitychange',updateSize);
 let endingArtWarm;
+let hudBottom=117;
+function measureHud(){const field=playfield.getBoundingClientRect(),hud=$('#hud').getBoundingClientRect();if(hud.height>0)hudBottom=hud.bottom-field.top+22;}
+if(window.ResizeObserver)new ResizeObserver(measureHud).observe($('#hud'));
 let renderer,camera,world,renderTime=0,pan=0,targetZoom=0,bodyPan=0,near=null,walk=null,markerInfo=[],savedAt=0,wWidth=0,wHeight=0;
 const worlds=new Map();
 const temp=new T.Vector3(), cameraPoint=new T.Vector3(), cameraAim=new T.Vector3(), targetPos=new T.Vector3();
@@ -225,7 +228,7 @@ function setWorld(idx,pos){
   if(item.id==='next'||item.id==='back')button.classList.add('gate');
   button.addEventListener('click',()=>choose(item));marks.append(button);markerInfo.push({item,button});
  }
- cameraPose(true);refreshHud();
+ cameraPose(true);refreshHud();measureHud();
 }
 function refreshHud(){
  const j=state.zone,number=state.done.filter(Boolean).length;
@@ -244,20 +247,32 @@ function sceneTo(idx){
 }
 const matchingAndroidView=/Android/i.test(navigator.userAgent||'')&&/(;\s*wv\b|Version\/4\.0)/i.test(navigator.userAgent||'');
 async function makeRenderer(){
- if(matchingAndroidView){
-  try{return await softwareRenderer(T)}catch(e){console.warn('Software renderer unavailable; trying WebGL',e)}
- }
+ // Prefer the GPU even in Android WebViews; verify the first frame before
+ // revealing the canvas and retain software fallback for incompatible GPUs.
  const surface=document.createElement('canvas');
  try{
-  const context=surface.getContext('webgl2',{alpha:false,antialias:!matchingAndroidView,powerPreference:'default'});
+  const context=surface.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
   if(context){
-   const r=new T.WebGLRenderer({canvas:surface,context,antialias:!matchingAndroidView,alpha:false,powerPreference:'default'});
-   r.setPixelRatio(Math.min(devicePixelRatio||1,1.35));r.outputColorSpace=T.SRGBColorSpace;
+   const r=new T.WebGLRenderer({canvas:surface,context,antialias:true,alpha:false,powerPreference:'high-performance'});
+   r.setPixelRatio(Math.min(devicePixelRatio||1,matchingAndroidView?1.50:1.35));r.outputColorSpace=T.SRGBColorSpace;
    r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;
    return r;
   }
  }catch(_){}
  return softwareRenderer(T);
+}
+function validFirstFrame(r){
+ if(r.isCPU)return true;
+ const gl=r.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+ if(gl.isContextLost()||w<32||h<32)return false;
+ // Read only at startup, immediately after drawing. All samples being the
+ // same color means the scene did not draw, even if the GPU was allocated.
+ const px=new Uint8Array(4),values=[];
+ for(const [x,y] of [[.18,.2],[.52,.22],[.79,.40],[.22,.56],[.5,.50],[.6,.76],[.38,.87],[.80,.82]]){
+  gl.readPixels(Math.floor(w*x),Math.floor(h*y),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+  values.push(px[0]*65536+px[1]*256+px[2]);
+ }
+ return !gl.isContextLost()&&new Set(values).size>1;
 }
 async function start(reset=false){
  if(active||loading)return;loading=true;$('#play').disabled=true;$('#fresh').disabled=true;
@@ -274,7 +289,9 @@ async function start(reset=false){
   playfield.hidden=false;active=true;resize();setWorld(state.zone,state.pos);
   try{
    world.update(renderTime,false,state.done,0,[lightingAge(1,performance.now()),lightingAge(6,performance.now()),lightingAge(7,performance.now())]);
-   renderer.render(world.scene,camera);labels();
+   renderer.render(world.scene,camera);
+   if(!validFirstFrame(renderer))throw Error("3D first frame not drawn");
+   labels();
   }catch(firstError){
    if(renderer.isCPU)throw firstError;
    const failed=renderer;
@@ -295,7 +312,7 @@ async function start(reset=false){
 }
 let switching=false;
 async function switchRenderer(event){
- if(event)event.preventDefault();if(!active||!renderer||renderer.isCPU||switching)return;switching=true;
+ if(event)event.preventDefault();if(loading||!active||!renderer||renderer.isCPU||switching)return;switching=true;
  const old=renderer;
  try{renderer=await softwareRenderer(T);space.replaceChildren(renderer.domElement);game.dataset.renderer='software';resize();old.dispose();toast('가벼운 그래픽 모드로 바꿨어요.');}
  catch(_){goCover(false);$('#boot-status').textContent='그래픽 연결이 끊겼어요. 저장한 곳부터 다시 열 수 있어요.';}finally{switching=false;}
@@ -376,8 +393,8 @@ function move(dt){
   dx=node[0]-p.x;dz=node[1]-p.z;
  }
  const len=Math.hypot(dx,dz);if(len<.02)return false;
- const speed=(keyboard.has('shift')?4.55:3.56)*dt,m=Math.min(1,len);
- const sx=dx/len*speed*(walk?1:m),sz=dz/len*speed*(walk?1:m);
+ const speed=(keyboard.has('shift')?4.55:3.56)*dt,m=Math.min(1,len),stride=walk?Math.min(speed,len):speed*m;
+ const sx=dx/len*stride,sz=dz/len*stride;
  if(!hit(p.x+sx,p.z))p.x+=sx;
  if(!hit(p.x,p.z+sz))p.z+=sz;
  targetPos.set(dx,0,dz);c.root.rotation.y+=math.angle(Math.atan2(dx,dz),c.root.rotation.y)*Math.min(1,dt*14);
@@ -391,7 +408,7 @@ function labels(){
   if(distance<item.range&&distance<d0){near=item;d0=distance;}
   temp.set(item.x,item.id==='tree'?3.63:item.he,item.z).project(camera);
   const px=(temp.x+1)*wWidth*.5,py=(1-temp.y)*wHeight*.5;
-  const ok=temp.z>-1&&temp.z<1&&px>29&&px<wWidth-29&&py>116&&py<wHeight-64;
+  const ok=temp.z>-1&&temp.z<1&&px>29&&px<wWidth-29&&py>hudBottom&&py<wHeight-64;
   button.hidden=!ok;
   if(ok){button.style.transform='translate('+px.toFixed(1)+'px,'+py.toFixed(1)+'px) translate(-50%,-50%)';button.classList.toggle('ready',distance<=item.range)}
  }
@@ -400,12 +417,14 @@ function labels(){
 let last=0,animation=0;
 function loop(ms){
  animation=requestAnimationFrame(loop);
- const dt=last?Math.min(.045,(ms-last)/1000):.016;last=ms;
+ const dt=last?Math.min(.16,(ms-last)/1000):.016;last=ms;
  if(!active||!world||document.hidden||switching||space.clientWidth<60||space.clientHeight<80)return;
- const moving=move(dt);
+ let moving=false;
+ const steps=Math.max(1,Math.ceil(dt/.027));
+ for(let i=0;i<steps;i++)moving=move(dt/steps)||moving;
  cameraPose();
  renderTime+=dt;
- const interval=renderer.isCPU?48:15;
+ const interval=renderer.isCPU?33:15;
  if(ms-(loop.lastRender||0)>=interval){
   world.update(renderTime,moving,state.done,flight,[lightingAge(1,ms),lightingAge(6,ms),lightingAge(7,ms)]);
   try{renderer.render(world.scene,camera);labels();loop.lastRender=ms}
