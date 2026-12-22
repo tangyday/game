@@ -215,9 +215,8 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
   ears.push(e);
   const eye=obj(head,.172*i,-.012,.326);eye.rotation.y=.35*i;eye.rotation.z=i*.028;
   // Only the tiniest warm ivory crescent is visible at the outer corner.
-  sphere(eye,i*.005,-.004,.001,.074,.066,.016,'f1e6d8',0,0,0,20);
-  geo(eye,kindEye,'!ffffff',-i*.002,.001,.008,.075,.070,.021);
-  sphere(eye,-i*.002,.002,.027,.028,.027,.005,'!181b20',0,0,0,20);
+  sphere(eye,i*.005,-.004,.001,.066,.070,.016,'f1e6d8',0,0,0,20);
+  geo(eye,kindEye,'!ffffff',-i*.002,.001,.008,.066,.075,.021);
   sphere(eye,-.018,.023,.027,.012,.012,.004,'!fff4e1',0,0,0,12);
   sphere(eye,.016,-.024,.027,.005,.005,.003,isNana?'!b2bda1':'!b0c6d6',0,0,0,9);
   sphere(head,i*.282,-.083,.276,.055,.027,.017,variant==='nana'?'ce8f83':'e3a19c',0,i*.59,-i*.09,16);
