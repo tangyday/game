@@ -35,7 +35,15 @@ function save(){
 }
 function updateCover(){$('#fresh').hidden=!foundSave;$('#play').textContent=state.done[7]?'산타마을 다시 보기':foundSave?'이어서 하기':'산타마을로 가기';}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-let dialogKind='', beforeExit=null;
+let dialogKind='', beforeExit=null,pendingLights=-1,endingTimer=0;
+const lightStarts=new Map(),lowMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function lightingAge(i,now){
+ if(!state.done[i]||pendingLights===i)return 0;
+ return lowMotion()||!lightStarts.has(i)?Infinity:Math.max(0,(now-lightStarts.get(i))/1000);
+}
+function showLighting(){
+ if(pendingLights!==-1){lightStarts.set(pendingLights,performance.now());pendingLights=-1;}
+}
 function showModal(){
  if(modal.hasAttribute('open'))return;
  try{if(modal.showModal){modal.showModal();return}}catch(_){}
@@ -50,6 +58,7 @@ function closeDialog(){
   const previous=beforeExit;beforeExit=null;
   if(previous.kind){dialogKind=previous.kind;modal.replaceChildren(...previous.nodes);(previous.focus||modal.querySelector('button'))?.focus({preventScroll:true});return}
  }
+ if(dialogKind==='light-reveal')showLighting();
  hideModal();
  if(active)$('#inspect').focus({preventScroll:true});
 }
@@ -73,10 +82,20 @@ let noteTimer=0;
 function toast(s){const el=$('#toast');clearTimeout(noteTimer);el.textContent=s;el.hidden=false;noteTimer=setTimeout(()=>{el.hidden=true},2700)}
 function jot(i){state.clues[i]=true;save();say(...clues[i]);}
 function finish(i){
+ if(i===1||i===6)pendingLights=i;
  state.done[i]=true;save();refreshHud();
- if(i===7){hideModal();flight=performance.now();toast('메리 크리스마스!');setTimeout(()=>{if(active&&state.zone===3)ending();flight=0;},1100);return}
+ if(i===7){
+  hideModal();const started=performance.now();lightStarts.set(7,started);
+  if(!lowMotion())flight=started;
+  toast('썰매길이 환하게 밝혀졌어요!');
+  clearTimeout(endingTimer);
+  endingTimer=setTimeout(()=>{if(active&&state.zone===3&&state.done[7]&&!dialogKind)ending();flight=0;endingTimer=0;},lowMotion()?260:2350);
+  return;
+ }
  const lines=['금빛 별 장식을 찾았어요. 이제 트리로 가볼까요?','광장이 환해졌어요. 다음은 선물 공방이에요.','선물 세 개를 모두 포장했어요. 완성 선반에 올려 주세요.','배달할 선물이 준비됐어요. 눈꽃 우체국으로 가요.','산타의 배달 경로를 찾았어요. 깃발을 올려 알려 주세요.','순록 깃발이 펄럭여요. 이제 썰매 언덕으로 가요.','신호등에 불이 켜졌어요. 썰매로 가서 함께 출발할 준비를 해요.'];
- say(titles[i]+' 완료!',lines[i]);
+ if(i===1||i===6){
+  open(titles[i]+' 완료!','<p>'+esc(i===1?'금빛 별이 준비됐어요. 트리 꼭대기에 달아볼까요?':'출발 신호를 맞혔어요. 준비등을 켜고 썰매에 짐을 실어요.')+'</p>',[[i===1?'별 달기':'준비등 켜기',closeDialog,'primary']],'light-reveal');
+ }else say(titles[i]+' 완료!',lines[i]);
 }
 function puzzle(i,choices,solution,desc,clueIndex){
  if(state.done[i]){say(titles[i],'이미 마친 임무예요.');return}
@@ -244,7 +263,7 @@ function makeRenderer(){
 async function start(reset=false){
  if(active||loading)return;loading=true;$('#play').disabled=true;$('#fresh').disabled=true;
  $('#boot-status').textContent='눈 내리는 마을을 불러오는 중이에요.';
- if(reset){state=blank();foundSave=false;try{localStorage.removeItem(storageKey)}catch(_){}}
+ if(reset){state=blank();foundSave=false;lightStarts.clear();pendingLights=-1;try{localStorage.removeItem(storageKey)}catch(_){}}
  try{
   if(!renderer){
    renderer=await makeRenderer();space.replaceChildren(renderer.domElement);
@@ -278,12 +297,20 @@ function resize(){
 }
 function cameraPose(force=false){
  if(!world||!camera)return;
- const p=world.c.root.position,dist=(wWidth/wHeight<.75?7.2:7.55)+targetZoom;
+ const p=world.c.root.position;
+ const treeShot=state.zone===0?lightingAge(1,performance.now()):Infinity;
+ const finalShot=flight&&state.zone===3?(performance.now()-flight)/1000:Infinity;
+ const curve=(t,a,b)=>{const k=math.clamp((t-a)/(b-a),0,1);return k*k*(3-2*k)};
+ const pull=Number.isFinite(treeShot)&&treeShot>0?curve(treeShot,0,.34)*(1-curve(treeShot,2.10,2.93)):0;
+ const fly=Number.isFinite(finalShot)?curve(finalShot,0,.36):0;
+ const dist=(wWidth/wHeight<.75?7.2:7.55)+targetZoom+2.30*pull+1.52*fly;
  if(force)bodyPan=pan;else bodyPan+=math.angle(pan,bodyPan)*.155;
  const a=bodyPan;
  cameraPoint.set(p.x+Math.sin(a)*dist,dist*.85,p.z+Math.cos(a)*dist);
- const focusHeight=[1.65,1.60,1.64,2.88][state.zone];
+ const focusHeight=[1.65,1.60,1.64,2.88][state.zone]+.95*pull+.41*fly;
  cameraAim.set(p.x-Math.sin(a)*1.28,focusHeight,p.z-Math.cos(a)*1.28);
+ if(pull>0){cameraAim.x+=(.2-cameraAim.x)*.62*pull;cameraAim.z+=(-1.37-cameraAim.z)*.62*pull;}
+ if(fly>0){cameraAim.x+=(.44-cameraAim.x)*.52*fly;cameraAim.z+=(-4.05-cameraAim.z)*.52*fly;}
  if(force)camera.position.copy(cameraPoint);else camera.position.lerp(cameraPoint,.23);
  camera.lookAt(cameraAim);camera.updateMatrixWorld();
 }
@@ -366,7 +393,7 @@ function loop(ms){
  renderTime+=dt;
  const interval=renderer.isCPU?48:15;
  if(ms-(loop.lastRender||0)>=interval){
-  world.update(renderTime,moving,state.done,flight);
+  world.update(renderTime,moving,state.done,flight,[lightingAge(1,ms),lightingAge(6,ms),lightingAge(7,ms)]);
   renderer.render(world.scene,camera);labels();loop.lastRender=ms;
  }
  if(moving&&ms-savedAt>3600){savedAt=ms;save()}
@@ -436,6 +463,7 @@ function requestExit(){
  ],'exit');
 }
 function goCover(exitToHost){
+ clearTimeout(endingTimer);endingTimer=0;flight=0;pendingLights=-1;lightStarts.clear();
  if(active)save();active=false;hideModal();beforeExit=null;clearInput();
  playfield.hidden=true;cover.hidden=false;$('#toast').hidden=true;updateCover();cover.scrollTop=0;
  if(marked()){

@@ -1,4 +1,4 @@
-// Nighttail joint rig, with café costumes and Coco/Nana guest palettes.
+// Nighttail walk/blink rig, with hand-shaped Coco/Nana holiday models.
 export function makeHero(H,variant="nana",seated=false,santa=false) {
  const root=new H.Group(), actor=new H.Group();root.name=variant;root.add(actor);
  const {PI,sin,cos,abs,max,min}=Math;
@@ -55,8 +55,8 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
  const star=(o,x,y,z,r,c,ry=0)=>cut(o,starPath,x,y,z,r,r,r*.29,c,0,ry,0,.06);
 
  const pal={
- nana:['ae7850','855836','edbd77','669988','f2d5a6','729941'],
- coco:['f6ede5','ddd6cf','f5d38d','82acd3','90b5da','79bcdf'],
+ nana:['ae8467','745543','edbd77','669988','f2d5a6','78a955'],
+ coco:['f4ebe1','d6c9c2','f5d38d','82acd3','90b5da','80acd7'],
  orange:['e6a055','c07d44','f6cc72','dd916a','d68c77','cc963d'],
  tux:['423947','302936','e8b85f','b58fa4','b58fa4','77654b']
  }[variant];
@@ -68,7 +68,7 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
  else {
   const coatRed='ad3d4e', redLight='bf4b59', hem='fff0e3', belt='49313a', brass='efbf73';
   // The costume is bound to the existing body, head and sleeve joints.
-  // Fur, face, eyes, ears, tail and original paw rig remain unchanged.
+  // Fur and tailoring are built on the original paw rig.
   sphere(body,0,-.151,-.002,.238,.052,.212,hem,0,0,0,18);
   geo(body,cyl(1,20),belt,0,.02,0,.258,.061,.224);
   round(body,0,.019,.252,.129,.085,.032,brass);
@@ -77,7 +77,10 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
   sphere(body,0,.143,.218,.032,.112,.031,hem,0,0,0,12);
   for(const y of [.105,.183])bead(body,0,y,.245,.019,brass,12);
   sphere(body,0,.295,.016,.210,.056,.184,hem,0,0,0,18);
-  const cap=obj(head,-.035,.309,-.107);cap.rotation.z=.19;cap.rotation.x=-.074;
+  for(const i of [-1,1])for(let j=0;j<4;j++){
+   const y=.193-j*.036; sphere(body,i*(.114-j*.012),y,.209+j*.004,.015,.009,.012,'d9878a',0,i*.22,-i*.32,8);
+  }
+  const cap=obj(head,-.035,.320,-.132);cap.rotation.z=.19;cap.rotation.x=-.074;
   // Low plush brim, shifted back so the ears and forehead markings show.
   sphere(cap,0,0,0,.309,.067,.268,hem,0,0,0,20);
   sphere(cap,-.036,.103,-.015,.274,.151,.237,coatRed,0,0,.15,20);
@@ -86,9 +89,17 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
   bead(cap,-.206,.271,.004,.068,hem,16);
  }
 
- sphere(head,0,0,0,.43,.354,.341,black,0,0,0,22);
- cut(head,[[-.1,0],[.08,-.035],[.13,.12],[-.035,.055]],-.02,.313,-.026,.73,.58,.075,black,0,0,-.17,.02);
- const earShape=[[-.21,-.085],[-.16,.27],[-.118,.33],[-.06,.30],[.18,.04],[.16,-.07]];
+ // Drop-shaped head: wider through the cheeks, narrower through the forehead.
+ const faceGeo=cacheGeo('holiday-face',()=>{
+  const g=new H.SphereGeometry(1,30,20),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+   const y=p.getY(i),cheek=Math.exp(-((y+.28)**2)*10),upper=max(0,y);
+   p.setXYZ(i,p.getX(i)*(1+.128*cheek-.095*upper),y,p.getZ(i)*(1+.067*cheek)-.024*upper);
+  }
+  g.computeVertexNormals();return g;
+ });
+ geo(head,faceGeo,black,0,.012,-.005,.433,.364,.345);
+ const earShape=[[-.20,-.10],[-.192,.045],[-.153,.253],[-.115,.327],[-.083,.348],[-.046,.325],[.04,.235],[.173,.061],[.196,-.044],[.129,-.116]];
  for(const i of [-1,1]){
   const leg=obj(actor,i*.126,.352,0),arm=obj(body,i*.244,.235,0),cuff=obj(arm,0,-.165,0);
   if(seated){
@@ -127,49 +138,55 @@ export function makeHero(H,variant="nana",seated=false,santa=false) {
    sphere(repose,i*.112,.054,.277-.010*i,.081,.049,.090,paws,0,-i*.045,0,20);
   }else{
    sphere(leg,0,-.104,0,.098,.161,.101,santa?'873544':ink,0,0,0,11);
-   sphere(leg,0,-.25,.036,.113,.108,.151,black);
-   sphere(leg,0,-.30,.048,.108,.044,.138,ink);
+   sphere(leg,0,-.249,.035,.111,.099,.132,variant==='nana'?'e6c29d':black,0,0,0,16);
+   sphere(leg,0,-.304,.049,.104,.032,.123,variant==='nana'?'be9778':'ded2c8');
+   for(const k of [-1,1])sphere(leg,k*.043,-.265,.152,.007,.021,.009,variant==='nana'?'c09b7f':'dacbc4',0,0,k*.09,7);
    sphere(arm,0,-.069,0,.104,.15,.105,clothes);
    if(santa)sphere(cuff,0,-.033,.013,.103,.054,.11,'fff0e3',0,0,0,15);
    sphere(cuff,0,-.119,.016,.095,.127,.103,black);
-   sphere(cuff,i*.04,-.116,.094,.038,.053,.038,ink);
+   sphere(cuff,i*.054,-.105,.044,.037,.046,.043,black);
   }
   legs.push(leg);arms.push(arm);hands.push(cuff);
-  sphere(head,i*.251,-.059,.067,.174,.172,.187,black,0,0,0,14);
-  const e=obj(head,i*.247,.204,-.029),p=earShape.map(([x,y])=>[-x*i,y]);
-  cut(e,p,0,0,0,.88,.89,.184,black,0,0,0,.036);
-  cut(e,p,i*.031,.032,.104,.54,.55,.013,'bd6574',0,0,0,.014);
-  sphere(e,-i*.03,-.01,-.06,.143,.093,.079,black);
+  const e=obj(head,i*.255,.213,-.021),p=earShape.map(([x,y])=>[-x*i,y]);
+  cut(e,p,0,0,0,.83,.88,.197,black,0,0,0,.049);
+  cut(e,p,i*.021,.034,.102,.55,.618,.024,variant==='nana'?'c58683':'e2a29a',0,0,0,.028);
+  cut(e,p,i*.021,.008,.117,.405,.453,.013,variant==='nana'?'dfa5a0':'f2bbb0',0,0,0,.022);
+  sphere(e,-i*.034,-.054,.035,.133,.084,.097,black,0,0,0,14);
   ears.push(e);
-  const eye=obj(head,.171*i,.006,.293);eye.rotation.y=.34*i;
-  sphere(eye,0,0,.001,.084,.109,.039,iris,0,0,0,15);
-  sphere(eye,0,-.005,.021,.078,.096,.032,'!'+iris,0,0,0,14);
-  sphere(eye,-.007*i,.012,.042,.054,.083,.025,'!0d1121',0,0,0,15);
-  sphere(eye,-.029,.053,.065,.022,.024,.009,'!fffef5',0,0,0,10);
-  bead(eye,.028,.003,.061,.009,'!fffdf0');
-  sphere(head,i*.273,-.06,.259,.044,.017,.019,'914b59',0,i*.54,0);
-  for(let k=0;k<2;k++)rod(head,[i*.29,-.063-k*.034,.213],[i*.485,-.041-k*.09,.216],.0065,'454454',5);
-  if(variant==='orange'||variant==='tux')sphere(head,i*.183,.145,.268,.044,.012,.01,ink,0,.35*i,.32*i);
-
+  const eye=obj(head,.173*i,.014,.309);eye.rotation.y=.32*i;
+  sphere(eye,0,0,-.003,.101,.109,.043,'4e414d',0,0,0,19);
+  sphere(eye,0,-.005,.021,.091,.097,.032,iris,0,0,0,19);
+  sphere(eye,0,-.046,.034,.068,.041,.022,variant==='nana'?'!b2cb79':'!a5cbe4',0,0,0,16);
+  sphere(eye,-.006*i,.012,.042,.059,.072,.023,variant==='nana'?'!28372d':'!293947',0,0,0,17);
+  sphere(eye,-.029,.046,.062,.019,.021,.010,'!fcf5e5',0,0,.39,10);
+  bead(eye,.029,-.020,.062,.009,'!fff6e7');
+  sphere(head,i*.282,-.075,.276,.063,.029,.017,variant==='nana'?'ce8f83':'e3a19c',0,i*.59,-i*.09,16);
+  for(let k=0;k<2;k++){
+   const a=i*.33,b=i*(.445-k*.022),y=-.088-k*.033;
+   curve(head,[[a,y,.222],[i*.393,y+(k?-.012:.010),.215],[b,y+(k?-.035:.014),.204]],.0045,variant==='nana'?'71574f':'8e7e81',7,5);
+  }
+  if(variant==='nana'){
+   for(let j=0;j<2;j++){
+    const y=.043-j*.073;
+    curve(head,[[i*.421,y+.029,.115],[i*.403,y+.012,.157],[i*.377,y,.193],[i*(.347+j*.003),y+.003,.226]],.011,ink,8,5);
+   }
+  }
   eyes.push(eye);
  }
  if(variant==='coco'){
-  sphere(head,-.080,.252,.229,.040,.047,.015,'b2a9a8',-.43,-.17,-.18);
-  sphere(head,.086,.259,.218,.043,.048,.015,'a79f9e',-.43,.17,.14);
+  // The small paired gray marks stay high on Coco’s forehead, below the cap.
+  sphere(head,-.090,.246,.256,.038,.044,.014,'aca3a5',-.51,-.13,-.23,17);
+  sphere(head,.091,.260,.245,.034,.041,.014,'a9a1a4',-.49,.17,.18,17);
  }
  if(variant!=='coco'){
-  for(const k of [-1,0,1])sphere(head,k*.086,.211+Math.abs(k)*.02,.258,.021,.071,.013,ink,-.32,k*.3,-k*.36);
+  for(const k of [-1,0,1])sphere(head,k*.083,.220+abs(k)*.023,.264,.020,.061,.012,ink,-.36,k*.3,-k*.36,16);
  }
- if(variant==='tux'||variant==='coco')sphere(head,0,-.096,.265,.223,.153,.104,'f8eee3',0,0,0,16);
- if(variant==='nana'){
-  sphere(head,0,-.111,.257,.213,.143,.098,'e5bd97',0,0,0,16);
- }
- // Set facial details in front of the raised cream muzzle, not inside it.
- const smile=variant==='tux'?'!69444f':'!985c63';
- cut(head,[[-.83,.19],[-.38,.51],[.39,.51],[.83,.19],[0,-.54]],0,-.067,.383,.063,.044,.023,'!cf7886',0,0,0,.085);
- bead(head,-.011,-.063,.399,.006,'!f5c2c4');
- curve(head,[[0,-.079,.395],[0,-.094,.388],[0,-.101,.378]],.0075,smile,7,6);
- for(const i of [-1,1])curve(head,[[0,-.098,.383],[i*.021,-.117,.370],[i*.043,-.115,.367],[i*.061,-.103,.370]],.009,smile,10,6);
+ sphere(head,0,-.124,.266,.203,.131,.104,variant==='coco'?'fcf2e7':'e9c6a2',0,0,0,22);
+ const smile=variant==='nana'?'!654b49':'!795560';
+ cut(head,[[-.80,.20],[-.35,.51],[.32,.51],[.80,.21],[.51,-.14],[0,-.48],[-.50,-.14]],0,-.066,.365,.064,.043,.026,'!be7880',0,0,0,.11);
+ bead(head,-.012,-.061,.383,.007,'!f3bab3');
+ curve(head,[[0,-.078,.382],[0,-.094,.378],[0,-.105,.373]],.007,smile,7,5);
+ for(const i of [-1,1])curve(head,[[0,-.105,.374],[i*.024,-.125,.371],[i*.049,-.121,.368],[i*.070,-.103,.362]],.007,smile,10,6);
  let joint=obj(body,.03,-.074,-.127);
  for(let i=0;i<8;i++){
   sphere(joint,0,0,-.059,.064+.008*sin(i*.48),.068,.109,variant==='coco'?(i===7?'fff3e7':'aba9ad'):(i%2?black:ink),0,0,0,9);

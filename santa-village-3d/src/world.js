@@ -37,9 +37,9 @@ function cat(parent,isNana=false){
  parent.add(actor.root);
  return actor;
 }
-function animateCat(c,dt,moving=false){
+function animateCat(c,dt,moving=false,win=false){
  const {x,z}=c.root.position;
- c.update(dt,{x,z,yaw:Math.PI-c.root.rotation.y,speed:moving?3.56:0});
+ c.update(dt,{x,z,yaw:Math.PI-c.root.rotation.y,speed:moving?3.56:0,win});
 }
 function sleigh(p,x,z){
  const a=group(p,x,0,z),brass=0xd89955;
@@ -85,7 +85,7 @@ function skirt(snowCap=false){
  g.computeVertexNormals();return g;
 }
 const firLeaves=skirt(),firFrost=skirt(true);
-function fir(p,x,z,s=1,decor=false){
+function fir(p,x,z,s=1,decor=false,illum=null){
  const q=group(p,x,0,z);q.scale.setScalar(s);
  ball(q,0xbacbd1,.09,.024,.075,1.76,.039,1.13);
  round(q,0x79544a,0,.349,0,.37,.70,.37);
@@ -101,11 +101,74 @@ function fir(p,x,z,s=1,decor=false){
    for(let i=0;i<count;i++){
     const a=(i+.31*k)*Math.PI*2/count,rr=r*.899,yy=y+.20+Math.sin(i*1.53)*.05;
     ball(q,holly[(i+k*2)%holly.length],Math.cos(a)*rr,yy,Math.sin(a)*rr,.179,.184,.179,.15);
-    if(i%2===0)ball(q,0xffdca9,Math.cos(a+.28)*rr*.88,yy+.145,Math.sin(a+.28)*rr*.88,.078,.078,.078,.60);
+    if(i%2===0){
+     const bulb=ball(q,illum?0xbea58e:0xffdca9,Math.cos(a+.28)*rr*.88,yy+.145,Math.sin(a+.28)*rr*.88,.090,.090,.090,illum?0:.60);
+     if(illum){const [x,y,z]=bulb.position.toArray();illum.push({bulb,k,halo:glowOrb(q,x,y,z,.42,0xffd590)})}
+    }
    }
   }
  }
  return q;
+}
+// Soft halos and light pools use the same radial data on both renderers.
+const lightTex=(()=>{
+ const n=48,rgba=new Uint8Array(n*n*4);
+ for(let i=0;i<n*n;i++){
+  const r=Math.hypot((i%n/(n-1)-.5)*2,(Math.floor(i/n)/(n-1)-.5)*2);
+  rgba[i*4]=rgba[i*4+1]=rgba[i*4+2]=255;
+  rgba[i*4+3]=Math.round(255*Math.max(0,1-r)**2.5);
+ }
+ const tex=new T.DataTexture(rgba,n,n);tex.colorSpace=T.SRGBColorSpace;tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;return tex;
+})();
+const poolPlane=new T.PlaneGeometry(1,1,15,15);poolPlane.type='SoftLightPool';
+function glowOrb(p,x,y,z,width,hex){
+ const o=new T.Sprite(new T.SpriteMaterial({color:hex,map:lightTex,opacity:0,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));
+ o.position.set(x,y,z);o.scale.set(width,width,1);o.visible=false;o.userData.holidayGlow=true;p.add(o);return o;
+}
+function lightPool(p,x,z,w,d,tone){
+ const o=new T.Mesh(poolPlane,new T.MeshBasicMaterial({map:lightTex,color:tone,opacity:0,transparent:true,depthWrite:false,toneMapped:false}));
+ o.rotation.x=-Math.PI/2;o.scale.set(w,d,1);o.position.set(x,.061,z);o.visible=false;o.renderOrder=1;p.add(o);return o;
+}
+function strength(o,a){
+ o.visible=a>.012;if(o.visible)o.material.opacity=a;
+}
+const ease=(value,a,b)=>{const t=T.MathUtils.clamp((value-a)/(b-a),0,1);return t*t*(3-2*t)};
+function holidayPoint(p,x,y,z,tone,distance){
+ const q=new T.PointLight(tone,0,distance,1.55);q.position.set(x,y,z);p.add(q);return q;
+}
+function lantern(p,x,z,show){
+ const q=group(p,x,0,z);
+ cushion(q,0x524a63,0,.083,0,.22,.16,.23);
+ round(q,0x746075,0,.346,0,.078,.52,.078);
+ cushion(q,0x6c5369,0,.617,0,.238,.087,.239);
+ const glass=cushion(q,0x685e79,0,.777,0,.184,.244,.184);glass.userData.animated=true;
+ for(const dx of [-.094,.094])for(const dz of [-.094,.094])round(q,0x6e5668,dx,.785,dz,.028,.269,.028);
+ cushion(q,0x6e586c,0,.920,0,.258,.073,.262);
+ ball(q,0xe5eaf2,-.027,.965,.024,.213,.077,.20);
+ const halo=glowOrb(q,0,.79,.133,1.32,0xffb977),pool=lightPool(p,x,z,1.94,1.53,0xffbd7c);
+ show.push({glass,halo,pool,z,x});
+}
+function flightTrail(scene,lanes,archStar){
+ const archGlow=glowOrb(scene,.48,2.98,-5.98,1.66,0xf9bd6d);
+ const torchNear=holidayPoint(scene,0,.88,.10,0xffbf78,5),torchFar=holidayPoint(scene,.25,1.12,-4.9,0xffcf90,5);
+ const lines=[];
+ for(let j=0;j<10;j++){
+  const z=4.1-j*1.08;
+  lines.push(lightPool(scene,.45+Math.sin((z+4.5)*.47)*.55,z,2.08,1.15,0xffc886));
+ }
+ return (t,done,flight,signals,all)=>{
+  const sig=ease(signals,0,.76),complete=ease(all,0,1.04);
+  for(const q of lanes){
+   const on=ease(all,(4.2-q.z)*.073,(4.2-q.z)*.073+.32);
+   const level=Math.max(.35*sig,on),active=level>.10;
+   q.glass.material=color(active?(on>.54?0xffd28d:0xba91a4):0x685e79,active?(on>.54?1.24:.14):0);
+   strength(q.halo,level*(.69+.052*Math.sin(t*2.05+q.x)));
+   strength(q.pool,.78*on);
+  }
+  lines.forEach((p,i)=>strength(p,.55*ease(all,i*.094,i*.094+.29)));
+  torchNear.intensity=10.7*complete;torchFar.intensity=13.4*complete;
+  strength(archGlow,.81*complete);archStar.material=color(complete>.3?0xffd58f:0xa6a0bc,complete>.3?1.07:.08);
+ };
 }
 function post(p,x,z){
  const q=group(p,x,0,z);round(q,0x56535e,0,.78,0,.115,1.55,.115);round(q,wood,0,.125,0,.31,.24,.31);
@@ -369,7 +432,7 @@ function packVillageDecor(scene){
  const batches=new Map();
  scene.updateMatrixWorld(true);
  scene.traverse(o=>{
-  if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||o.material.transparent)return;
+  if(!o.isMesh||o.isInstancedMesh||o.userData.animated||Array.isArray(o.material)||o.material.transparent)return;
   const id=o.geometry.id+':'+o.material.id;
   if(!batches.has(id))batches.set(id,[]);
   batches.get(id).push(o);
@@ -556,7 +619,8 @@ function postDecor(scene,obstacles){
  cushion(bellStand,0x598c94,0,2.26,0,1.53,.276,.31);postalMark(bellStand,0,2.26,.22,.52);
  for(let i=0;i<5;i++)mountain(scene,2.9+i*3.13,-13.2,.55,5.8,2.8+(i%2)*.6,3.1,0xb1cdd8);
 }
-function hillDecor(scene){
+function hillDecor(scene,obstacles){
+ const lanes=[];
  const path=[];
  for(let i=0;i<17;i++){
   const z=-7.2+i*.85,x=.45+Math.sin((z+4.5)*.47)*.57;
@@ -572,11 +636,9 @@ function hillDecor(scene){
    drift.rotation.y=zz*.17;
    if(j!==5)fir(scene,x+sx*.58,zz-.4,.78+.19*(j%4));
   }
-  for(const z of [-5.8,-2.6,.6,3.8]){
-   const x=sx*(2.38+.22*Math.sin(z*.6))+.45;
-   round(scene,0x625b76,x,.41,z,.107,.84,.107);
-   ball(scene,0xffd49c,x,.91,z,.183,.204,.183,.75);
-   round(scene,0x8a7596,x,.245,z,.212,.086,.212);
+  for(const z of [-5.8,-4.14,-2.48,-.82,.84,2.5,4.16]){
+   const x=.45+Math.sin((z+4.5)*.47)*.57+sx*1.60;
+   lantern(scene,x,z,lanes);
   }
  }
  for(let i=0;i<10;i++)crystal(scene,(i%2===0?-1:1)*(5.31+.89*(i%3)),-6.15+i*1.11,.71+.16*(i%4));
@@ -595,12 +657,13 @@ function hillDecor(scene){
  for(const s of [-1,1]){
   cushion(arch,0x675469,s*1.6,1.18,0,.265,2.36,.31);
   cushion(arch,0xd5bdd2,s*1.6,.17,0,.47,.34,.49);
-  ball(arch,gold,s*1.6,2.435,.022,.223,.247,.223,.8);
+  ball(arch,0xa6a0bc,s*1.6,2.435,.022,.223,.247,.223,.10);
  }
  curveMesh(arch,0x7c6986,[[-1.63,2.25,.01],[-1.2,2.72,.01],[0,2.94,.01],[1.2,2.72,.01],[1.63,2.25,.01]],.112,0,22);
  garland(arch,-1.29,1.29,.045,2.58,0x4f7773);
- star(arch,0,2.94,.17,.42,true);
+ const archStar=star(arch,0,2.94,.17,.42,false);
  aurora(scene);starsAbove(scene,.105,-11.5);
+ return flightTrail(scene,lanes,archStar);
 }
 function santa(p,x,z){
  const q=group(p,x,0,z);
@@ -683,7 +746,7 @@ export function makeWorld(idx){
  scene.add(new T.HemisphereLight([0xffead8,0xffe6cf,0xe6faff,0xd7e6ff][idx],[0x888eb2,0xb5808e,0x7e9eb1,0x9998c8][idx],[1.25,1.38,1.29,1.32][idx]));
  const key=new T.DirectionalLight([0xffe2bd,0xffd0a0,0xe6f8ff,0xffd7b3][idx],[2.22,2.08,2.09,1.87][idx]);key.position.set(-6,11,8);scene.add(key);
  const fill=new T.DirectionalLight([0xb8d6ff,0xffded1,0xa6e5ed,0x96c6fc][idx],[.73,.53,.80,1.08][idx]);fill.position.set(4,4,-8);scene.add(fill);
- const obstacles=[], items=[], lamps=[], actors=[], changes=[];
+ const obstacles=[], items=[], actors=[], changes=[];
  function prop(id,label,x,z,height,mesh,range=1.55,radius=0){
   items.push({id,label,x,z,he:height,mesh,range});
   if(radius)obstacles.push({x,z,r:radius});
@@ -691,7 +754,7 @@ export function makeWorld(idx){
  }
  const interior=idx===1;
  if(interior)box(scene,0xe0b19a,0,-.285,0,43,.54,42);else snowyGround(scene,idx);
- [plazaDecor,workshopDecor,postDecor,hillDecor][idx](scene,obstacles);
+ const trailFx=[plazaDecor,workshopDecor,postDecor,hillDecor][idx](scene,obstacles);
  packVillageDecor(scene);
  const gate=(id,n,x,z)=>{
   const prefab=group(scene,x,0,z);
@@ -707,8 +770,36 @@ export function makeWorld(idx){
   prop('nana',label,x,z,2.23,n.root,1.48,.41);
  }
  if(idx===0){
-  const t=fir(scene,.2,-1.37,1.49,true);const top=star(t,0,3.39,.015,.61);top.visible=false;
-  lamps.push(top);
+  const bulbs=[],t=fir(scene,.2,-1.37,1.49,true,bulbs);
+  const top=star(t,0,3.39,.015,.69);top.visible=false;
+  const treeGlow=glowOrb(scene,.2,5.05,-1.31,3.25,0xffc575);
+  const treePool=lightPool(scene,.2,-1.21,7.4,7,0xffcc8b);
+  const treeLight=holidayPoint(scene,.18,2.64,-.71,0xffcc85,10);
+  const sparkles=[];
+  for(let i=0;i<14;i++){
+   const o=star(scene,0,0,0,.095+(i%3)*.034);o.visible=false;sparkles.push(o);
+  }
+  changes.push((time,done,flight,tree)=>{
+   const shine=ease(tree,.08,.98);
+   top.visible=tree>0;top.rotation.y=Math.sin(time*1.05)*.26;
+   top.material=color(0xffcf7a,1.1);
+   strength(treeGlow,shine*(.94+.052*Math.sin(time*2)));
+   strength(treePool,.69*shine);treeLight.intensity=24*shine;
+   for(const [i,{bulb,k,halo}] of bulbs.entries()){
+    const turn=ease(tree,(3-k)*.16,(3-k)*.16+.41);
+    bulb.material=color(turn>.13?0xffd798:0xbea58e,turn>.13?1.28:0);
+    strength(halo,.62*turn*(.88+.12*Math.sin(time*2.5+i*1.62)));
+   }
+   sparkles.forEach((o,i)=>{
+    const phase=tree-(i%5)*.08;
+    o.visible=phase>.1&&phase<1.51;
+    if(o.visible){
+     const a=i*2.40,r=.16+phase*(.54+(i%4)*.12);
+     o.position.set(.2+Math.cos(a)*r,4.82+Math.sin(a)*r*.84+phase*.28,-1.18+.18*Math.sin(a*.92));
+     o.scale.setScalar((.098+(i%3)*.044)*Math.sin(Math.PI*(phase-.10)/1.41));o.rotation.y=i*.23+time*1.26;
+    }
+   });
+  });
   prop('tree','마을 트리',.2,-1.37,5.17,t,2.29,1.55);
   prop('basket','장식 바구니',3.52,1.45,1.39,basket(scene,3.52,1.45,1.01),1.54,.56);
   prop('board','트리 장식 안내',-3.57,-.64,1.97,board(scene,-3.57,-.64),1.59,.52);
@@ -747,7 +838,7 @@ export function makeWorld(idx){
   const santaModel=santa(scene,-3.36,-1.8);santaModel.scale.setScalar(1.10);santaModel.rotation.y=.17;changes.push(santaModel.userData.updateSanta);prop('santa','산타 할아버지',-3.36,-1.8,2.66,santaModel,1.54,.55);
   const sled=sleigh(scene,.44,-4.05);
   prop('sleigh','산타의 썰매',.44,-4.05,1.97,sled,1.84,.9);
-  changes.push((t,done,flight)=>{const amount=flight?Math.min(1.15,(performance.now()-flight)/1050):0;sled.position.y=amount*amount*2.1;sled.position.x=.44+amount*1.45;sled.rotation.z=amount*.14;});
+  changes.push((t,done,flight)=>{const amount=flight?T.MathUtils.clamp((performance.now()-flight-960)/1050,0,1.15):0;sled.position.y=amount*amount*2.1;sled.position.x=.44+amount*1.45;sled.rotation.z=amount*.14;});
   const control=table(scene,3.4,-.12,1.64);
   for(let i=0;i<3;i++){
    const tone=[0xe7a98d,0xf5d18b,0xa1cdd6][i],d=group(control,-.51+i*.51,1,0);
@@ -764,12 +855,14 @@ export function makeWorld(idx){
   const q=ball(scene,0xf8fcff,0,0,0,.035+(i%5)*.008,.035+(i%5)*.008,.035+(i%5)*.008,.35);
   return {q,x:Math.sin(i*423.39)*10.8,z:Math.cos(i*32.21)*10.7,h:i*3.21%7};
  });
- function update(t,moving,done,flight){
-  for(const change of changes)change(t,done,flight);
+ function update(t,moving,done,flight,lightAge=[Infinity,Infinity,Infinity]){
+  const [tree,signals,all]=lightAge;
+  if(trailFx)trailFx(t,done,flight,signals,all);
+  for(const change of changes)change(t,done,flight,tree);
   const dt=lastAnimationAt===null?0:Math.min(.065,Math.max(0,t-lastAnimationAt));lastAnimationAt=t;
-  animateCat(c,dt,moving);for(const n of actors)animateCat(n,dt,false);
+  const celebrating=idx===0?tree>.29&&tree<1.12:idx===3?all>1.06&&all<1.73:false;
+  animateCat(c,dt,moving,celebrating&&!moving);for(const n of actors)animateCat(n,dt,false,celebrating);
   for(const f of flakes){f.q.position.set((idx===2?Math.max(2.1,Math.abs(f.x)):f.x)+Math.sin(t*.6+f.h)*.42,(f.h+70-t*.62%7)%7,f.z+Math.cos(t*.7+f.h)*.28)}
-  if(lamps[0]){lamps[0].visible=done[1];if(done[1])lamps[0].rotation.y=Math.sin(t*1.15)*.32;}
  }
  return {scene,items,obstacles,c,update};
 }

@@ -110,11 +110,15 @@ export async function softwareRenderer(T){
     clipV.setFromMatrixPosition(o.matrixWorld).project(cam);
     if(clipV.z>1||clipV.z<0||Math.abs(clipV.x)>1.5||Math.abs(clipV.y)>1.5)continue;
     const x=(clipV.x+1)*width*.5,y=(1-clipV.y)*height*.5;
-    const zz=Math.hypot(o.matrixWorld.elements[12]-cam.position.x,o.matrixWorld.elements[13]-cam.position.y,o.matrixWorld.elements[14]-cam.position.z);
-    const r=Math.min(56,o.scale.x*f/Math.max(1,zz)*.29);
-    if(x<0||x>=width||y<0||y>=height||r<1.5||1/(zz-.56)<depth[(x|0)+(y|0)*width])continue;
-    const gr=ctx.createRadialGradient(x,y,1,x,y,r);
-    gr.addColorStop(0,'rgba(255,200,131,'+(o.material.opacity*.35)+')');gr.addColorStop(1,'rgba(255,181,104,0)');
+    const zz=-testV.setFromMatrixPosition(o.matrixWorld).applyMatrix4(cam.matrixWorldInverse).z;
+    const glow=o.userData.holidayGlow;
+    if(zz<.19)continue;
+    const r=Math.min(glow?108:56,o.scale.x*f/zz*(glow?.5:.29));
+    if(x<0||x>=width||y<0||y>=height||r<1.5||1/Math.max(.1,zz-(glow?1.0:.56))<depth[(x|0)+(y|0)*width])continue;
+    const gr=ctx.createRadialGradient(x,y,1,x,y,r),opacity=o.material.opacity;
+    gr.addColorStop(0,'rgba(255,217,160,'+(opacity*(glow?.78:.35))+')');
+    if(glow)gr.addColorStop(.32,'rgba(255,188,109,'+(opacity*.22)+')');
+    gr.addColorStop(1,'rgba(255,181,104,0)');
     ctx.globalCompositeOperation='lighter';ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,2*r,2*r);continue;
    }
    const p=o.geometry.attributes.position;ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(255,230,169,'+o.material.opacity+')';
