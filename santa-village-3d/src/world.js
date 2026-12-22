@@ -379,7 +379,9 @@ function postDecor(scene,obstacles){
  stainedWindow(scene,-6.10,1.68,-6.68,1.96,1.31,0x3e6e79,false);
  stainedWindow(scene,-2.16,1.68,-6.68,1.88,1.33,0x3e6e79,true);
  parcelShelf(scene,-4.15,-6.16,true);
- for(const x of [-6.65,-.32]){const a=table(scene,x,-3.62,1.47);for(let j=0;j<3;j++)cushion(a,[0xe7c8a6,0xcadad5,0xe7dcba][j],-.40+j*.37,1.027+j*.012,.09,.342,.051,.49);obstacles.push({x,z:-3.62,r:.58});}
+ const sortingDesk=table(scene,-6.65,-3.62,1.47);
+ for(let j=0;j<3;j++)cushion(sortingDesk,[0xe7c8a6,0xcadad5,0xe7dcba][j],-.40+j*.37,1.027+j*.012,.09,.342,.051,.49);
+ obstacles.push({x:-6.65,z:-3.62,r:.58});
  garland(scene,-7.45,.14,-6.57,2.66,0x3c7475);
  for(const z of [-5.8,-3.15,.1,3.55])post(scene,5.91,z);
  for(const x of [6.4,7.75,9.44,-9])for(let z=-10.2;z<2;z+=3.58)fir(scene,x+(z%3)*.3,z,.59+.08*((x+z)%3),false);
@@ -560,7 +562,9 @@ export function makeWorld(idx){
  }else if(idx===2){
   snowman(scene,4.78,2.66);obstacles.push({x:4.78,z:2.66,r:.55});
   prop('mail','편지 우체통',-3.16,-.5,2.15,mailbox(scene,-3.16,-.5),1.53,.55);
-  prop('map','배달 지도',3.44,-.95,1.95,board(scene,3.44,-.95),1.55,.54);
+  const mapX=-.38,mapZ=-3.62;
+  const dispatchBoard=board(scene,mapX,mapZ,0x517b82);
+  prop('map','배달 지도',mapX,mapZ,1.94,dispatchBoard,1.55,.54);
   const flag=reindeerFlag(scene,3.83,-4.22,changes);
   prop('flag','순록 배달 깃발',3.83,-4.22,2.76,flag,1.62,.38);
   nana(-2.7,2.8);

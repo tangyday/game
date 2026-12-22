@@ -97,10 +97,10 @@
 #game[data-zone="2"] .marker.ready{background:#e0f2ee;border-color:#6e9f9c}
 #game[data-zone="3"] .marker.ready{background:#eeeafa;border-color:#9087be}
 @media(min-width:761px) and (min-height:491px){
- #cover .cover-img{left:clamp(24px,5.8vw,125px);width:100%;object-position:10% center}
- #cover .cover-scrim{background:linear-gradient(90deg,#f0f6ea 0%,#f0f6eafc 23%,#f0f6eabe 35%,#f0f6ea43 47%,#f0f6ea00 62%)}
+ #cover .cover-img{left:clamp(34px,8vw,151px);width:100%;object-position:10% center}
+ #cover .cover-scrim{background:linear-gradient(90deg,#f0f6ea 0%,#f0f6eafc 23%,#f0f6eaac 34%,#f0f6ea36 46%,#f0f6ea00 58%)}
  #cover .cover-copy{padding-left:clamp(36px,5.5vw,92px)}
 }
 @media(min-width:761px) and (min-height:491px) and (max-aspect-ratio:29/20){
- #cover .cover-img{left:clamp(10px,2.4vw,29px);object-position:37% center}
+ #cover .cover-img{left:clamp(15px,3.6vw,42px);object-position:35% center}
 }

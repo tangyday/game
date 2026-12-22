@@ -4,9 +4,10 @@ import {softwareRenderer} from './soft3d.js';
 'use strict';
 const $=s=>document.querySelector(s), game=$('#game'), cover=$('#cover'), playfield=$('#playfield'), space=$('#viewport'), marks=$('#markers'), modal=$('#modal'), knob=$('#knob'), stick=$('#stick');
 const math={clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),angle:(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b))};
+const endingArtPath="./ending-flight.webp";
 const storageKey='nyamplay.santa-coco.v1', guardKey='__nyamSantaCocoExitV1';
 const titles=['장식 순서 맞추기','트리 별 받침 고르기','선물 포장하기','선물 선반 순서 맞추기','배달 지도에 경로 표시하기','우체국 편지 수 맞히기','출발 신호 켜기','썰매 짐 배치하기'];
-const goals=['안내판을 읽고 장식 바구니를 열어요.','받침 단서를 보고 트리에 별을 달아요.','산타의 주문표를 보고 선물을 포장해요.','포장한 선물을 단서에 맞게 선반에 놓아요.','우체통 속 편지를 읽고 배달 지도를 완성해요.','편지 수를 확인하고 순록 깃발을 올려요.','산타에게 순서를 듣고 썰매 신호등을 켜요.','썰매 짐을 안전하게 싣고 산타를 배웅해요.'];
+const goals=['안내판을 읽고 장식 바구니를 열어요.','받침 단서를 보고 트리에 별을 달아요.','산타의 주문표를 보고 선물을 포장해요.','포장한 선물을 단서에 맞게 선반에 놓아요.','우체통 속 편지를 읽고 배달 지도를 완성해요.','편지 수를 확인하고 순록 깃발을 올려요.','산타에게 순서를 듣고 썰매 신호등을 켜요.','썰매 짐을 안전하게 싣고 산타와 함께 떠나요.'];
 const clues=[
  ['장식 안내','가장 높은 곳에는 별, 가지 끝에는 종, 아래에는 눈송이. 높은 곳부터 차례로 골라주세요.'],
  ['산타의 주문표','추위를 잘 타는 첫 번째 친구에게는 목도리, 소리를 좋아하는 두 번째 친구에게는 종, 밤하늘을 좋아하는 세 번째 친구에게는 별 장식.'],
@@ -74,7 +75,7 @@ function jot(i){state.clues[i]=true;save();say(...clues[i]);}
 function finish(i){
  state.done[i]=true;save();refreshHud();
  if(i===7){hideModal();flight=performance.now();toast('메리 크리스마스!');setTimeout(()=>{if(active&&state.zone===3)ending();flight=0;},1100);return}
- const lines=['금빛 별 장식을 찾았어요. 이제 트리로 가볼까요?','광장이 환해졌어요. 다음은 선물 공방이에요.','선물 세 개를 모두 포장했어요. 완성 선반에 올려 주세요.','배달할 선물이 준비됐어요. 눈꽃 우체국으로 가요.','산타의 배달 경로를 찾았어요. 깃발을 올려 알려 주세요.','순록 깃발이 펄럭여요. 이제 썰매 언덕으로 가요.','신호등에 불이 켜졌어요. 썰매로 가서 산타를 배웅해요.'];
+ const lines=['금빛 별 장식을 찾았어요. 이제 트리로 가볼까요?','광장이 환해졌어요. 다음은 선물 공방이에요.','선물 세 개를 모두 포장했어요. 완성 선반에 올려 주세요.','배달할 선물이 준비됐어요. 눈꽃 우체국으로 가요.','산타의 배달 경로를 찾았어요. 깃발을 올려 알려 주세요.','순록 깃발이 펄럭여요. 이제 썰매 언덕으로 가요.','신호등에 불이 켜졌어요. 썰매로 가서 함께 출발할 준비를 해요.'];
  say(titles[i]+' 완료!',lines[i]);
 }
 function puzzle(i,choices,solution,desc,clueIndex){
@@ -133,7 +134,7 @@ function act(id){
    '코코, 장식 안내판부터 읽어보자! 트리에 불이 켜지면 산타가 마을을 찾을 수 있대.',
    '코코! 주문표를 읽고 선물을 포장하면 돼. 리본이 풀리지 않도록 꼭 묶어 줘!',
    '우체통에 편지가 들어왔어. 편지를 읽고 지도에 순서대로 길을 표시해 보자.',
-   '우리가 준비한 선물을 산타가 모두 실었어. 불을 켜고 같이 손 흔들어 주자!'
+   '우리가 준비한 선물을 산타가 모두 실었어. 불이 켜지면 우리도 같이 썰매를 탈 수 있대!'
   ];
   say('나나',state.done[7]?'코코, 우리 정말 멋진 산타 도우미였지? 메리 크리스마스!':line[j]);return
  }
@@ -167,12 +168,13 @@ function act(id){
  }
 }
 function ending(){
- open('메리 크리스마스, 산타 도우미!', '<img class="end-art" src="cover.webp" width="1200" height="630" alt="산타마을의 코코와 나나"><p>“코코, 나나, 덕분에 모든 선물을 제시간에 배달할 수 있겠구나!”</p><p>산타의 썰매가 별빛 길을 따라 하늘로 떠올랐어요. 코코와 나나는 눈이 내리는 언덕에서 오래오래 손을 흔들었답니다.</p>',[
+ open('메리 크리스마스, 산타 도우미!', '<img class="end-art" src="'+endingArtPath+'" width="1200" height="675" decoding="async" alt="산타와 코코, 나나가 함께 탄 썰매가 눈 내리는 마을 위를 날아요"><p>“코코, 나나, 첫 번째 선물은 우리 같이 배달하자꾸나!”</p><p>두 고양이가 올라타자, 썰매는 눈 덮인 지붕 너머로 훌쩍 떠올랐어요. 코코와 나나는 오로라 아래 반짝이는 마을에 손을 흔들었답니다.</p>',[
   ['마을 더 둘러보기',closeDialog,'primary'],['표지로',()=>goCover(false)]
  ],'ending');
 }
 function updateSize(){const h=window.innerHeight||document.documentElement.clientHeight;if(h>0)game.style.setProperty('--view-height',h+'px');if(active)resize();}
 window.addEventListener('resize',updateSize);window.addEventListener('orientationchange',updateSize);if(window.visualViewport)window.visualViewport.addEventListener('resize',updateSize);
+let endingArtWarm;
 let renderer,camera,world,renderTime=0,pan=0,targetZoom=0,bodyPan=0,near=null,walk=null,markerInfo=[],savedAt=0,wWidth=0,wHeight=0;
 const worlds=new Map();
 const temp=new T.Vector3(), cameraPoint=new T.Vector3(), cameraAim=new T.Vector3(), targetPos=new T.Vector3();
@@ -181,6 +183,7 @@ let drag=null;
 function clearInput(){keyboard.clear();joy.id=null;joy.x=joy.z=0;knob.style.transform='';drag=null;walk=null}
 function hit(x,z){return Math.abs(x)>7.75||z<-6.55||z>6.11||world.obstacles.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+.26)**2);}
 function setWorld(idx,pos){
+ if(idx===3&&!endingArtWarm){endingArtWarm=new Image();endingArtWarm.src=endingArtPath;}
  if(!worlds.has(idx))worlds.set(idx,makeWorld(idx));
  world=worlds.get(idx);
  game.dataset.zone=String(idx);
