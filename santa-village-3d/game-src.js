@@ -8,15 +8,15 @@ const endingArtPath="./ending-flight.webp";
 const storageKey='nyamplay.santa-coco.v1', guardKey='__nyamSantaCocoExitV1';
 const missions=[
  {notes:[
-  {id:'board',name:'트리 장식 안내',text:'트리는 위에서부터 별, 종, 눈송이 순서로 장식해 주세요.'},
+  {id:'board',name:'트리 장식 안내',text:'금빛 별은 트리 꼭대기에 달아요. 눈송이는 종보다 아래쪽 가지에 달아 주세요.'},
   {id:'ornaments',name:'장식 상자',text:'별을 켜는 버튼에는 금빛 별이 그려져 있어요. 버튼 세 개 중 가운데 버튼을 눌러 주세요.'}],
   quizzes:[
    {id:'basket',name:'장식 바구니',title:'트리 장식 순서',prompt:'높은 가지부터 달 장식을 순서대로 골라 주세요.',choices:['눈송이','별','종'],answer:['별','종','눈송이'],success:'바구니에서 금빛 별을 찾았어요! 이제 트리를 밝혀요.'},
    {id:'tree',name:'마을 트리',title:'트리 별 켜기',prompt:'별을 밝힐 버튼은 어느 위치에 있을까요?',choices:['왼쪽','오른쪽','가운데'],answer:['가운데'],success:'금빛 별을 달아 광장을 환하게 밝혀요.'}],
   nana:'트리 안내판과 장식 상자부터 살펴보자!'},
  {notes:[
-  {id:'order',name:'산타의 주문표',text:'산타의 주문이에요. 첫 번째는 목도리, 두 번째는 종, 세 번째는 별 장식을 포장해 주세요.'},
-  {id:'ribbon',name:'리본 견본',text:'포장한 상자는 왼쪽부터 초록색, 크림색, 분홍색 순서로 정리해 주세요.'}],
+  {id:'order',name:'산타의 주문표',text:'첫 번째 친구에게는 목을 따뜻하게 해 줄 선물, 두 번째 친구에게는 딸랑 소리가 나는 선물, 마지막 친구에게는 별 모양 선물을 주세요.'},
+  {id:'ribbon',name:'리본 견본',text:'초록 상자는 선반의 왼쪽 끝에 두고, 분홍 상자는 크림 상자보다 오른쪽에 놓아 주세요.'}],
   quizzes:[
    {id:'bench',name:'포장 작업대',title:'크리스마스 선물 포장',prompt:'첫 번째부터 세 번째 상자에 넣을 선물을 순서대로 골라 주세요.',choices:['종','별 장식','목도리'],answer:['목도리','종','별 장식'],success:'세 선물의 포장이 끝났어요! 완성 선반에 정리해 주세요.'},
    {id:'rack',name:'완성 선반',title:'선물 선반 정리',prompt:'왼쪽부터 오른쪽으로 놓을 선물 상자 색을 순서대로 골라 주세요.',choices:['크림','분홍','초록'],answer:['초록','크림','분홍'],success:'선물 세 개가 선반에 준비됐어요. 눈꽃 우체국으로 가요.'}],
@@ -30,7 +30,7 @@ const missions=[
   nana:'우체통과 눈사람의 편지를 모두 읽고 배달 지도를 완성해 보자!'},
  {notes:[
   {id:'santa',name:'산타 할아버지',text:'왼쪽 불을 먼저 켜고, 오른쪽 불을 켠 다음 가운데 불을 켜자꾸나.'},
-  {id:'checklist',name:'썰매 점검표',text:'썰매에는 아래부터 책, 목도리, 쿠키 상자 순서로 실어 주세요.'}],
+  {id:'checklist',name:'썰매 점검표',text:'무거운 책 상자는 맨 아래에 두고, 부서지기 쉬운 쿠키 상자는 맨 위에 놓아요.'}],
   quizzes:[
    {id:'lights',name:'썰매 신호등',title:'출발 신호 켜기',prompt:'준비등을 켤 순서대로 골라 주세요.',choices:['가운데','오른쪽','왼쪽'],answer:['왼쪽','오른쪽','가운데'],success:'준비등이 밝아졌어요! 썰매에 짐을 실러 가요.'},
    {id:'sleigh',name:'산타의 썰매',title:'썰매 출발 준비',prompt:'썰매에 실을 상자를 아래에서 위로 순서대로 골라 주세요.',choices:['쿠키','목도리','책'],answer:['책','목도리','쿠키'],success:'썰매길이 환하게 밝혀졌어요!'}],

@@ -17,12 +17,23 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://nyamplay.pages.dev/santa-village-3d/og-santa-village.jpg">
 <link rel="icon" href="./star.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=20261222-easy15">
+<link rel="preload" href="./fonts/SnowTitleCover.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="./fonts/SnowBodyCover.woff" as="font" type="font/woff" crossorigin>
+<script>if(document.fonts&&document.fonts.load)document.documentElement.classList.add('cover-font-pending');</script>
+<link rel="stylesheet" href="./style.css?v=20261222-hints16">
 <title>코코와 나나의 산타마을 (3D)</title>
 <style>
 html,body{margin:0;width:100%;height:100%;background:#f0f6ea;overflow:hidden}
 #game{position:fixed;top:0;right:0;bottom:0;left:0;width:auto;height:auto;min-height:1px}
 #game #cover:not([hidden]){visibility:visible}
+/* Small cover-only copies of the same original typefaces. */
+@font-face{font-family:SnowTitleCover;src:url("./fonts/SnowTitleCover.woff") format("woff");font-style:normal;font-weight:400;font-display:block}
+@font-face{font-family:SnowBodyCover;src:url("./fonts/SnowBodyCover.woff") format("woff");font-style:normal;font-weight:400;font-display:block}
+#game #cover{font-family:SnowBodyCover,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+#game #cover h1,#game #cover strong,#game #cover button.primary{font-family:SnowTitleCover,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+/* Keep the illustration visible while the bundled typefaces load. */
+.cover-font-pending #cover .cover-copy,.cover-font-pending #cover .cover-brand,.cover-font-pending #cover .cover-mark{visibility:hidden!important}
+.cover-font-fallback #cover,.cover-font-fallback #cover h1,.cover-font-fallback #cover button,.cover-font-fallback #cover strong{font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif!important}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -68,6 +79,26 @@ html,body{margin:0;width:100%;height:100%;background:#f0f6ea;overflow:hidden}
  var root=document.getElementById('game'),cover=document.getElementById('cover'),ready=false;
  var fail=document.getElementById('webview-failure'),error=document.getElementById('load-error');
  var ua=navigator.userAgent||'',phone=/Android|iPhone|iPod/i.test(ua)||(navigator.maxTouchPoints||0)>0;
+ // Only reveal cover typography after the two real local fonts are ready.
+ // If loading fails on a particular WebView, keep a single fallback font
+ // for that cover for the whole visit rather than flashing a late swap.
+ var rootHtml=document.documentElement;
+ if(rootHtml.classList.contains('cover-font-pending')){
+  var fontSettled=false,fontTimer;
+  function revealFonts(ok){
+   if(fontSettled)return;fontSettled=true;clearTimeout(fontTimer);
+   if(!ok)rootHtml.classList.add('cover-font-fallback');
+   rootHtml.classList.remove('cover-font-pending');
+   // Warm the full gameplay fonts only after the small cover fonts settle.
+   try{document.fonts.load('400 1em SnowTitle','코코의 수첩').catch(function(){});document.fonts.load('400 1em SnowBody','코코의 수첩').catch(function(){})}catch(e){}
+  }
+  fontTimer=setTimeout(function(){revealFonts(false)},4000);
+  try{
+   Promise.all([document.fonts.load('400 1em SnowTitleCover','코코와 나나의 산타마을'),document.fonts.load('400 1em SnowBodyCover','산타마을로 가기')]).then(function(fonts){
+    revealFonts(fonts.every(function(list){return list.length&&list.every(function(face){return face.status==='loaded'})}));
+   },function(){revealFonts(false)});
+  }catch(e){revealFonts(false)}
+ }
  var lastSize='';
  function size(){
   var vv=window.visualViewport,screen=window.screen||{};
@@ -99,6 +130,6 @@ html,body{margin:0;width:100%;height:100%;background:#f0f6ea;overflow:hidden}
  setTimeout(function(){if(!ready)showError('게임 준비가 오래 걸리고 있어요. 연결을 확인하고 다시 불러와 주세요.')},12000);
 })();
 </script>
-<script src="./game.js?v=20261222-easy15" defer onerror="santaLoadError()"></script>
+<script src="./game.js?v=20261222-hints16" defer onerror="santaLoadError()"></script>
 </body>
 </html>
