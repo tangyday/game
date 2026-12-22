@@ -143,3 +143,15 @@
 /* Smaller notebook copy only, without shrinking unrelated quiz dialogs. */
 .journal-copy{font-size:.91rem;line-height:1.5}
 .journal-copy .note-list li{padding:7px 9px}
+
+/* Faraway clues use a tiny clickable glimmer, not a floating name label. */
+#markers .marker.sparkle{min-height:28px;width:28px;height:28px;padding:0;background:none!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0;gap:0;overflow:visible}
+#markers .marker.sparkle::before{width:17px;height:17px;background:#fff2b6;box-shadow:0 0 10px #ffd476,0 0 3px #fff8e0;border-radius:0;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);animation:clue-glimmer 1.9s ease-in-out infinite}
+@keyframes clue-glimmer{0%,100%{opacity:.78;transform:scale(.82)}50%{opacity:1;transform:scale(1.14)}}
+@media(prefers-reduced-motion:reduce){#markers .marker.sparkle::before{animation:none}}
+.clue-saved{background:#e8efdf;border:1px solid #c0d2b9;border-radius:12px;padding:10px 12px;color:#385c49;margin-top:12px;font-size:.9rem}
+
+#markers .marker.sparkle.edge{background:#405b6c99!important;border:1px solid #f9e0a9!important;border-radius:50%;box-shadow:0 2px 8px #26384e55!important}
+
+.mission-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mission-choices button{min-width:0}
