@@ -972,6 +972,48 @@
       main.is-overview .hero-visual-section{display:none;}
       main.is-overview .desktop-overview-copy{display:block;}
     }
+
+    /* Game and store actions for the standalone 3D game. */
+    .game-thumb-link{display:block;}
+    .game-card-with-actions .card-body{
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+      gap:16px;
+    }
+    .game-actions{
+      display:grid;
+      grid-template-columns:minmax(0, 1fr) minmax(0, 1.45fr);
+      gap:8px;
+    }
+    .game-action{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:5px;
+      min-height:45px;
+      padding:8px 9px;
+      border:1px solid rgba(185,200,255,.3);
+      border-radius:10px;
+      text-align:center;
+      font:inherit;
+      font-size:13px;
+      line-height:1.3;
+      font-weight:700;
+      word-break:keep-all;
+    }
+    .game-action-start{background:#b9c8ff;color:#101525;}
+    .game-action-start:hover{background:#d4dfff;}
+    .game-action-store{flex-direction:column;gap:2px;background:rgba(142,161,255,.09);color:var(--text);cursor:pointer;}
+    .game-action-store:not(:disabled):hover{background:rgba(142,161,255,.2);}
+    .game-action-store:disabled{cursor:default;color:#aab3c6;border-color:var(--line);}
+    .game-action-store small{font-size:10px;font-weight:600;color:#9ba6bc;}
+    .game-action:focus-visible,.game-thumb-link:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;}
+    .cat-theme-group{margin-top:0;}
+    @media(max-width:420px){
+      .game-actions{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);}
+      .game-action{font-size:12px;padding:8px 5px;}
+    }
   </style>
 </head>
 
@@ -1037,7 +1079,7 @@
       <span class="section-count">03 GAMES</span>
     </div>
     <div class="theme-group" data-theme-group>
-      <div class="theme-group-title">3D GAME</div>
+      <div class="theme-group-title">3D ESCAPE</div>
       <div class="theme-slider">
         <div class="games-grid"><a class="game-card" data-collection="joint" data-release-order="24" href="https://nyamplay.pages.dev/santa-village-3d/" target="_blank" rel="noopener noreferrer">
   <div class="thumb-wrap">
@@ -1079,11 +1121,11 @@
   </div>
 </a></div>
         <div class="theme-arrows">
-          <button class="theme-prev" type="button" aria-label="3D GAME 이전 페이지">&lt;</button>
-          <button class="theme-next" type="button" aria-label="3D GAME 다음 페이지">&gt;</button>
+          <button class="theme-prev" type="button" aria-label="3D ESCAPE 이전 페이지">&lt;</button>
+          <button class="theme-next" type="button" aria-label="3D ESCAPE 다음 페이지">&gt;</button>
         </div>
       </div>
-      <div class="theme-nav"><div class="theme-dots" aria-label="3D GAME 페이지"></div></div>
+      <div class="theme-nav"><div class="theme-dots" aria-label="3D ESCAPE 페이지"></div></div>
     </div>
   </div>
 </section>
@@ -1094,7 +1136,31 @@
         <span class="creator-badge">JH</span>
         <h2 class="section-title">멍이 컬렉션</h2>
       </div>
-      <span class="section-count">19 GAMES</span>
+      <span class="section-count">20 GAMES</span>
+    </div>
+    <div class="theme-group static-theme-group">
+      <div class="theme-group-title">3D GAME</div>
+      <div class="games-grid">
+        <article class="game-card game-card-with-actions" data-collection="dog" data-release-order="25">
+          <a class="thumb-wrap game-thumb-link" href="https://nyang-alley.ashtree429.workers.dev/" target="_blank" rel="noopener noreferrer" aria-label="냥냥, 불꺼진 골목 (3D) 게임 시작">
+            <img src="/og-nyang-alley.jpg" alt="냥냥, 불꺼진 골목 (3D) 게임 썸네일" />
+          </a>
+          <div class="card-body">
+            <div class="card-copy">
+              <div class="card-kicker">Created by JH</div>
+              <h3 class="game-title">냥냥, 불꺼진 골목 (3D)</h3>
+              <p class="game-description">고양이 친구들과 함께 따뜻한 골목을 탐험하는 힐링 3D 게임.</p>
+            </div>
+            <div class="game-actions">
+              <a class="game-action game-action-start" href="https://nyang-alley.ashtree429.workers.dev/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> 게임 시작</a>
+              <!-- 출시 후 data-play-store-url에 Google Play 공식 URL을 입력하면 버튼이 활성화됩니다. -->
+              <button class="game-action game-action-store" type="button" data-play-store-url="" disabled>
+                <span>Google Play에서 다운로드</span><small>출시 예정</small>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
     <div class="theme-group" data-theme-group>
   <div class="theme-group-title">HOME ADVENTURE</div>
@@ -1416,7 +1482,9 @@
       </div>
       <span class="section-count">02 GAMES</span>
     </div>
-    <div class="games-grid"><a class="game-card" data-collection="cat" data-release-order="17" href="https://nyamplay.pages.dev/nyang-pang" target="_blank" rel="noopener noreferrer">
+    <div class="theme-group cat-theme-group" data-theme-group>
+      <div class="theme-slider">
+        <div class="games-grid"><a class="game-card" data-collection="cat" data-release-order="17" href="https://nyamplay.pages.dev/nyang-pang" target="_blank" rel="noopener noreferrer">
             <div class="thumb-wrap">
               <img src="nyang-pang/images/nyang-pang.png" alt="냥팡팡 게임 썸네일" />
             </div>
@@ -1444,6 +1512,13 @@
               <span class="play-btn" aria-hidden="true"></span>
             </div>
           </a></div>
+        <div class="theme-arrows">
+          <button class="theme-prev" type="button" aria-label="냥이 컬렉션 이전 페이지">&lt;</button>
+          <button class="theme-next" type="button" aria-label="냥이 컬렉션 다음 페이지">&gt;</button>
+        </div>
+      </div>
+      <div class="theme-nav"><div class="theme-dots" aria-label="냥이 컬렉션 페이지"></div></div>
+    </div>
   </div>
 </section>
       </div>
@@ -1577,6 +1652,11 @@
 
         prevBtn.disabled = current <= 0;
         nextBtn.disabled = current >= getPageCount() - 1;
+        if (group.classList.contains('cat-theme-group')) {
+          const singlePage = getPageCount() <= 1;
+          group.querySelector('.theme-arrows').style.visibility = singlePage ? 'hidden' : '';
+          group.querySelector('.theme-nav').style.display = singlePage ? 'none' : '';
+        }
       };
 
       prevBtn.addEventListener('click', () => {
@@ -1681,6 +1761,17 @@
     const tabs = [...nav.querySelectorAll('[data-filter]')];
     const allCards = [...overview.querySelectorAll('.game-card')]
       .sort((a,b) => Number(a.dataset.releaseOrder) - Number(b.dataset.releaseOrder));
+    document.querySelectorAll('[data-play-store-url]').forEach(button => {
+      const url = button.dataset.playStoreUrl.trim();
+      if (!url.startsWith('https://play.google.com/store/apps/details?id=')) return;
+      const link = document.createElement('a');
+      link.className = button.className;
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Google Play에서 다운로드';
+      button.replaceWith(link);
+    });
     const filterTitles = {joint:'멍냥 합작',dog:'멍이 컬렉션',cat:'냥이 컬렉션'};
     const scrollToLibrary = () => {
       const headerHeight = document.querySelector('.topbar').offsetHeight;
